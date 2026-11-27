@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario 3 · Through Google Tag Manager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js"></script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="7EFOlAIKmt78Ob" async></script>
+<!-- Google Tag Manager. The Meta Pixel lives inside the container as a tag with a consent trigger. -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-TB6B82X2');</script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a class="on" href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Scenario 3</div><h1>Through Google Tag Manager</h1><p>The most common setup. The Pixel is a tag inside the GTM container and fires only when the CMP reports consent for the Facebook Pixel service. The shop buttons push events to the data layer, where GTM picks them up.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="dataLayer.push({event:'add_to_cart',value:14.9,currency:'EUR'})">Add to cart</button>
+<button class="primary" onclick="dataLayer.push({event:'purchase',value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>What leaves this site</h2><p class="muted">Meta Pixel consent: <span id="consent-state" class="state">loading</span></p>
+<button class="ghost" onclick="__ucCmp.showSecondLayer()">Privacy settings</button><button class="ghost" onclick="demoResetConsent()">Reset consent</button>
+<ul id="meta-log"><li id="meta-log-empty" class="muted">No requests to Meta yet.</li></ul></div>
+</div>
+<p class="muted">Container GTM-TB6B82X2 needs a Meta Pixel tag for ID 1873241850360700, with a trigger on Usercentrics consent for the Facebook Pixel service, and event tags for add_to_cart and purchase.</p>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store.</footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+:root{--blue:#00A2FF;--ink:#000;--n200:#DBE1E8;--n400:#92A1B3;--n500:#616F80;--n700:#343F4C;--bg:#F8F9FB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,Arial,sans-serif;line-height:1.5}
+header{background:#000;color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.04em}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-size:14px;font-weight:500;padding:6px 10px;border-radius:6px;background:#1c232b}
+nav a.on{background:var(--blue)}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-family:'Roboto Condensed',Arial,sans-serif;font-size:32px;margin:8px 0}
+.scenario{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 12px rgba(52,63,76,.08);margin-bottom:24px}
+.scenario .tag{font-family:'Roboto Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--n500);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.product{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 12px rgba(52,63,76,.08)}
+.product .img{height:160px;border-radius:8px;background:linear-gradient(135deg,#343F4C,#616F80);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Roboto Condensed',Arial,sans-serif;font-size:28px}
+button{font:inherit;font-weight:500;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;margin:12px 8px 0 0}
+button.primary{background:var(--blue);color:#fff}
+button.ghost{background:#fff;border:1px solid var(--n400);color:var(--n700)}
+.panel{background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 2px 12px rgba(52,63,76,.08)}
+.panel h2{font-family:'Roboto Condensed',Arial,sans-serif;font-size:20px;margin:0 0 8px}
+.state{font-weight:700;padding:2px 8px;border-radius:6px;background:var(--n200)}
+.state.granted{background:#D7F0FF;color:#00578A}
+.state.denied{background:#343F4C;color:#fff}
+#meta-log{list-style:none;margin:12px 0 0;padding:0;font-family:ui-monospace,Menlo,monospace;font-size:13px;max-height:360px;overflow:auto}
+#meta-log .row{display:grid;grid-template-columns:70px 70px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--n200);word-break:break-all}
+#meta-log .k{font-weight:700}
+#meta-log .script .k,#meta-log .config .k{color:#9A4214}
+#meta-log .event .k{color:#B00020}
+#meta-log .call .k{color:var(--n500)}
+.muted{color:var(--n500);font-size:14px}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--n500);font-size:13px}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenarios 4 and 5 · Server side</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a class="on" href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Scenarios 4 and 5</div><h1>Server side</h1><p>These two need a server, so they are not live on this static site yet.</p></div>
+<div class="grid">
+<div class="scenario"><div class="tag">Scenario 4</div><h2>Pixel plus Conversions API through server-side GTM</h2><p>The browser sends events to a server-side GTM container on the store's own subdomain. The container forwards them to Meta's Conversions API, deduplicated with the Pixel through event_id. Consent travels with each event and the server tag checks it before sending.</p><p class="muted">Needs: a hosted sGTM container, the Conversions API access token for the dataset, and the Test Events code.</p></div>
+<div class="scenario"><div class="tag">Scenario 5</div><h2>Meta Signals Gateway</h2><p>The Pixel sends events to a gateway running in the advertiser's own cloud or with a hosting partner. The gateway forwards them to Meta. Meta documents no consent features, so the gateway forwards whatever the browser sends it.</p><p class="muted">Needs: a gateway instance connected to dataset 1873241850360700, and the Test Events code.</p></div>
+</div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store.</footer>
+</body>
+</html>

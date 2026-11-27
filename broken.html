@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario 6 · Broken setup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js"></script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="7EFOlAIKmt78Ob" async></script>
+<!-- Meta Pixel pasted straight into the page: no link to the CMP at all -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1873241850360700');
+fbq('track', 'PageView');
+</script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a class="on" href="broken.html">6 · Broken setup</a>
+</nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Scenario 6</div><h1>Broken setup</h1><p>The banner is there, but the Pixel was pasted into the page without any link to it. Events reach Meta before the visitor chooses, and keep going after a decline. Meta receives nothing that tells it the visitor said no.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="demoTrack('AddToCart',{value:14.9,currency:'EUR'})">Add to cart</button>
+<button class="primary" onclick="demoTrack('Purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>What leaves this site</h2><p class="muted">Meta Pixel consent: <span id="consent-state" class="state">loading</span></p>
+<button class="ghost" onclick="__ucCmp.showSecondLayer()">Privacy settings</button><button class="ghost" onclick="demoResetConsent()">Reset consent</button>
+<ul id="meta-log"><li id="meta-log-empty" class="muted">No requests to Meta yet.</li></ul></div>
+</div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store.</footer>
+</body>
+</html>
