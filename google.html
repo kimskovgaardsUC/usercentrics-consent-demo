@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Consent Mode v2 · hard-coded</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.CL_PLATFORM='google';</script>
+<script src="demo.js"></script>
+<script src="consent-listeners.js"></script>
+<script>
+// Placeholder. Can be a GA4 id (G-...) or a Google Ads id (AW-...). Override for a test without editing: google.html?id=G-XXXX
+var GOOGLE_TAG_ID = new URLSearchParams(location.search).get('id') || 'GOOGLE_TAG_ID_TBC';
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+// 1. Consent default, BEFORE the Google tag. All denied. wait_for_update gives the CMP 500 ms to send its update.
+gtag('consent', 'default', {
+  ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+  wait_for_update: 500
+});
+// Advanced features from Google's consent guide: strip ad click data while ad_storage is denied, keep click ids in links.
+gtag('set', 'ads_data_redaction', true);
+gtag('set', 'url_passthrough', true);
+// 2. The Google tag. Advanced mode: loads now and sends cookieless pings while denied.
+//    Basic mode: not loaded until consent is granted (consent-listeners.js calls loadGoogleTag() on grant).
+function loadGoogleTag(){
+  if (window.__gtagLoaded) return; window.__gtagLoaded = 1;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GOOGLE_TAG_ID);
+  document.head.appendChild(s);
+  gtag('js', new Date());
+  gtag('config', GOOGLE_TAG_ID);
+}
+if ((localStorage.getItem('cl-gmode') || 'advanced') === 'advanced') loadGoogleTag();
+</script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="SETTINGS_ID_TBC" async></script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a class="on" href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Google Consent Mode v2, hard-coded with gtag.js</h1><p>The consent default is set to denied before the Google tag. The tag is added as gtag.js directly in the page, no GTM. Choose advanced or basic mode below. In advanced mode the tag loads first and sends cookieless pings while consent is denied. In basic mode nothing is requested from Google until consent is granted.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR',transaction_id:'T-'+Date.now()})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>CMP configuration needed</h2><ul><li>Usercentrics Admin: Configuration, CMP Settings, switch on <strong>Google Consent Mode</strong>, then publish. A Usercentrics-published guide lists this toggle, other pages say it is on by default. Check your setting.</li><li>The CMP does not set the <em>default</em> command itself. The hard-coded default in this page does that (Usercentrics support: default is added by script or by the GTM template).</li><li>Categories drive the signals. Marketing maps to ad_storage, ad_user_data, ad_personalization. The service for Google Analytics must sit in a category that maps to analytics_storage.</li><li>Without the toggle, use <strong>manual mode</strong> or the Simulate buttons.</li></ul></div><div class="note"><h2>Using this page</h2><ul><li>Placeholder GOOGLE_TAG_ID_TBC makes gtag.js load but no real hits. Add <code>?id=G-XXXX</code> to the URL to test with a real tag without editing the file. Cookieless pings only appear with a real ID.</li><li>Switching mode reloads the page. In basic mode the first Google request appears only after consent is granted.</li></ul></div><div class="note warn"><h2>Unverified</h2><ul><li>gcs decoding (G1 + ad_storage + analytics_storage) comes from community documentation. Google's developer pages fetched do not define it.</li><li>gcd letter codes are shown raw, meanings are not officially documented.</li><li>Basic vs advanced behaviour is as described by Google and Usercentrics support. The Google concepts page itself could not be fetched, so the cookieless ping behaviour was not re-verified.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders.</footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Nordlys Coffee consent demo store
+
+Fake store with the Usercentrics CMP, for demonstrating what reaches ad platforms with and without consent. Plain HTML, CSS and JS, no build step, served from GitHub Pages. Every page has product buttons, a consent readout and a live log.
+
+## Scenarios
+
+Meta Pixel (log in `demo.js`, filters requests to facebook.com, facebook.net, fbcdn.net):
+
+- `blocked.html`, scenario 1: Pixel code held back by the CMP until consent.
+- `revoked.html`, scenario 2: Pixel loaded with `fbq consent revoke`, granted on consent.
+- `gtm.html`, scenario 3: Pixel as a tag in GTM container GTM-TB6B82X2.
+- `server.html`, scenarios 4 and 5: server side, explanation only.
+- `broken.html`, scenario 6: Pixel fires regardless of the banner.
+
+Other platforms' consent modes (listener in `consent-listeners.js`):
+
+- `google.html`: Google Consent Mode v2 with gtag.js. Default denied before the tag. Switch between advanced (tag loads first, cookieless pings) and basic (tag blocked until consent). Default is advanced.
+- `google-gtm.html`: Google Consent Mode through GTM, with notes on what the container needs.
+- `microsoft.html`: Microsoft UET, `uetq` consent default denied, update on consent.
+- `amazon.html`: Amazon Ads tag with Amazon Consent Signal.
+- `server-consent.html`: how each signal would travel through server-side GTM. No live server.
+
+## The listener (`consent-listeners.js`)
+
+- Logs every consent API call: `gtag('consent', ...)` and consent commands pushed to `dataLayer`, `uetq.push('consent', ...)`, and the `amzn_consent` cookie for Amazon.
+- Logs every request to the platform (googletagmanager.com, google-analytics.com, googleadservices.com, doubleclick.net, bat.bing.com, amazon-adsystem.com) and decodes consent parameters: Google `gcs`, `gcd`, `npa`, `dma`, Microsoft `asc`, Amazon any consent-like parameter.
+- Shows a consent state readout per platform.
+- Consent source toggle. "Manual mode" (default): the page script listens to the Usercentrics `UC_CONSENT` window event and sends the platform update, labelled "page script, not the CMP". "CMP only": the page stays silent and the CMP must send the signal.
+- "Simulate accept" and "Simulate deny" send the update directly, no CMP setting needed.
+- Test without editing files: `google.html?id=G-XXXX`, `google-gtm.html?gtm=GTM-XXXX` (and `&pagedefault=off`), `microsoft.html?ti=12345678`, `amazon.html?tag=...`.
+
+Manual mode maps Usercentrics categories to signals: `marketing` to ad_storage, ad_user_data, ad_personalization (Microsoft ad_storage, Amazon both values), `functional` to analytics_storage. A category counts as granted only when its state is `ALL_ACCEPTED`. Change it in `CL.applyFromCmp`.
+
+## Placeholders to fill
+
+| Placeholder | Where | What Kim must provide |
+|---|---|---|
+| `SETTINGS_ID_TBC` | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
+| `GOOGLE_TAG_ID_TBC` | `google.html`, comment in `server-consent.html` | Google tag ID, `G-` (GA4) or `AW-` (Google Ads) |
+| `GTM_CONTAINER_TBC` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
+| `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
+| `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the snippet in the page is unverified) |
+| `SGTM_URL_TBC` | `server-consent.html` | URL of a server-side GTM container on your own subdomain |
+
+CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then publish):
+
+- Google Consent Mode on (google.html, google-gtm.html). For GTM also the Usercentrics CMP template in the container, on Consent Initialization.
+- Microsoft UET Consent Mode on. Needs at least one listed Microsoft service in the configuration. Not available with TCF. Remove any `uetConfig` script override.
+- Amazon Consent Signal on. Not available with the TCF template.
+- Services in the right categories: marketing services for the ad signals, the analytics service in a category that maps to analytics_storage.
+
+## Unverified points
+
+Marked `UNVERIFIED` in code comments and shown on each page. Summary: Microsoft `asc` meaning, Google `gcs` and `gcd` decoding (community documented), the Amazon tag snippet and script URL, the Amazon cookie shape and what Amazon requests carry, the UET snippet text, the GTM template trigger and template names.

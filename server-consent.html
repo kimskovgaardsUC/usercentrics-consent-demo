@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server side consent signals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a class="on" href="server-consent.html">Server side signals</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Consent signals through server-side GTM</h1><p>These need a server, so nothing is live on this static site. The page explains how each signal would travel. No server is called.</p></div>
+
+<div class="grid">
+<div class="scenario"><div class="tag">Google</div><h2>Consent Mode through sGTM</h2><p>The Google tag in the browser is pointed at the server container. The consent state travels with every hit as the gcs and gcd parameters (and npa, dma where present). The GA4 client in the server container reads them, and server tags respect the consent state.</p>
+<pre>gtag('config', 'GOOGLE_TAG_ID_TBC', {
+  server_container_url: 'SGTM_URL_TBC'
+});</pre><p class="muted">Needs: server container on SGTM_URL_TBC, GA4 client, the tags to forward to.</p></div>
+<div class="scenario"><div class="tag">Microsoft</div><h2>UET consent in a server setup</h2><p>The UET tag stays in the browser and sends ad_storage in its requests (asc parameter, unverified). If a server container forwards Microsoft events, it must carry the consent state in each event and check it before forwarding.</p><p class="muted">Unverified: no Microsoft documentation retrieved for a server-side consent field.</p></div>
+<div class="scenario"><div class="tag">Amazon</div><h2>Events API and Conversions API</h2><p>Amazon states that server-side deliveries cannot read the browser cookie, so each event needs a consent object: ACS values (amzn_user_data, amzn_ad_storage) or a TCF or GPP string, plus the ISO country code. The server container must receive consent from the browser and attach it.</p><p class="muted">Unverified: payload field names come from a third-party guide and are illustrative. Mandatory for the Events API and Conversions API from 30 June 2026 per Usercentrics.</p></div>
+</div>
+<p class="muted">Placeholders: SGTM_URL_TBC (server container URL on your own subdomain), GOOGLE_TAG_ID_TBC, UET_TAG_ID_TBC, AMAZON_TAG_ID_TBC, Usercentrics settings SETTINGS_ID_TBC.</p><div class="note"><h2>Why no live listener</h2><ul><li>Server-side requests leave from a server, not the browser. The browser listener cannot see them. Only the request from the browser to your own sGTM endpoint (SGTM_URL_TBC) is visible.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders.</footer>
+</body>
+</html>

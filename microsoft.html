@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft UET consent mode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.CL_PLATFORM='microsoft';</script>
+<script src="demo.js"></script>
+<script src="consent-listeners.js"></script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="SETTINGS_ID_TBC" async></script>
+<script>
+// Placeholder UET tag id. Override for a test without editing: microsoft.html?ti=12345678
+var UET_ID = new URLSearchParams(location.search).get('ti') || 'UET_TAG_ID_TBC';
+// 1. Consent default, BEFORE the UET tag. Without a default UET assumes granted.
+window.uetq = window.uetq || [];
+window.uetq.push('consent', 'default', { ad_storage: 'denied' });
+// 2. Standard UET tag. Loads on every page so denied pages still report ad_storage denied.
+(function(w,d,t,r,u){var f,n,i;w[u]=w[u]||[],f=function(){var o={ti:UET_ID,enableAutoSpaTracking:true};o.q=w[u],w[u]=new UET(o),w[u].push("pageLoad")},n=d.createElement(t),n.src=r,n.async=1,n.onload=n.onreadystatechange=function(){var s=this.readyState;s&&s!=="loaded"&&s!=="complete"||(f(),n.onload=n.onreadystatechange=null)},i=d.getElementsByTagName(t)[0],i.parentNode.insertBefore(n,i)})(window,document,"script","https://bat.bing.com/bat.js","uetq");
+// 3. The update on consent is sent by the CMP (Usercentrics toggle) or, in manual mode, by consent-listeners.js:
+//    window.uetq.push('consent', 'update', { ad_storage: 'granted' });
+</script>
+
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a class="on" href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Microsoft UET with consent mode</h1><p>The UET tag loads with ad_storage denied as default and gets an update when the visitor chooses. When denied, UET does not read or write first-party cookies and does not write third-party cookies.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>CMP configuration needed</h2><ul><li>Usercentrics Admin: Configuration, CMP Settings, switch on <strong>Microsoft UET Consent Mode</strong>, then publish.</li><li>The configuration must include at least one of the Microsoft data processing services listed by Usercentrics, and must not use the TCF template (the toggle is not available for TCF).</li><li>The CMP sends ad_storage after each explicit consent action. It is granted only if the visitor accepts all listed Microsoft services used on the site. Custom services do not trigger the signal.</li><li>A UET setting in the script (window.ucCmpConfig uetConfig on V3) overrides the toggle. Remove it so the toggle decides.</li></ul></div><div class="note"><h2>Using this page</h2><ul><li>Placeholder UET_TAG_ID_TBC loads bat.js but UET cannot report. Add <code>?ti=12345678</code> with a real UET tag ID to see requests to bat.bing.com.</li><li>State is also read from window.uetq.uetConfig.consent.adStorageAllowed when UET has loaded.</li></ul></div><div class="note warn"><h2>Unverified</h2><ul><li>The <code>asc</code> parameter on bat.bing.com requests is not in any Microsoft or Usercentrics page retrieved. The decoder reads G as granted and D as denied from common observation. Raw value is always shown.</li><li>Microsoft own UET consent mode page could not be fetched. The uetq default and update syntax comes from CMP vendor guides (CookieHub, Cookiebot, consentmanager) and a Microsoft Q&A thread. Only ad_storage is used.</li><li>The standard UET snippet is written from memory of the public tag format, compare it with the snippet from your Microsoft Advertising account.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders.</footer>
+</body>
+</html>

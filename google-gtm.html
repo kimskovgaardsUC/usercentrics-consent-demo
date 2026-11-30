@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Consent Mode via GTM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.CL_PLATFORM='gtm';</script>
+<script src="demo.js"></script>
+<script src="consent-listeners.js"></script>
+<script>
+// Placeholder container, NOT the Meta scenario container. Override for a test: google-gtm.html?gtm=GTM-XXXX
+var GTM_ID = new URLSearchParams(location.search).get('gtm') || 'GTM_CONTAINER_TBC';
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+// Demo fallback default, BEFORE GTM. Normally the Usercentrics CMP template sets this on Consent Initialization.
+// Skip with ?pagedefault=off if the container sets the default itself.
+if (new URLSearchParams(location.search).get('pagedefault') !== 'off') {
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+}
+</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer',GTM_ID);</script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="SETTINGS_ID_TBC" async></script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a class="on" href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Google Consent Mode through Google Tag Manager</h1><p>The common setup. GTM container GTM_CONTAINER_TBC holds the Usercentrics CMP template and the Google tags. The listener shows the consent commands that reach the data layer and the consent parameters on every Google request.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>What must be configured in the container</h2><ul><li>Add the <strong>Usercentrics CMP</strong> tag template (Community Template Gallery) as a tag and fire it on the <strong>Consent Initialization - All Pages</strong> trigger, so the default and the update are set before any other tag.</li><li>In the template, set the default consent state (denied, with regions if needed) and the Usercentrics settings ID <code>SETTINGS_ID_TBC</code>.</li><li>Google tags (GA4 configuration, Google Ads, Floodlight) have built-in consent checks. Leave them on their default behaviour and they follow ad_storage, analytics_storage, ad_user_data and ad_personalization without extra triggers.</li><li>Add the GA4 or Ads tag IDs, they are not part of this page.</li></ul></div><div class="note"><h2>CMP configuration needed</h2><ul><li>Usercentrics Admin: Configuration, CMP Settings, <strong>Google Consent Mode</strong> on, published. The template and the toggle work together.</li><li>Do not run manual mode and the template at the same time. Set the source below to "CMP only" once the template is live.</li></ul></div><div class="note"><h2>Using this page</h2><ul><li>Consent changes made by the GTM template use the template API. They do not appear as dataLayer consent commands, so the API log may stay empty in "CMP only" mode. The request log (gcs, gcd) shows the effect. Manual mode and the Simulate buttons push gtag consent commands through the data layer and are logged.</li><li>Override the container without editing: <code>?gtm=GTM-XXXX</code>. Use <code>?pagedefault=off</code> to skip the page-level default.</li></ul></div><div class="note warn"><h2>Unverified</h2><ul><li>The Consent Initialization trigger name and the template name were not confirmed on Usercentrics own pages, only on third-party CMP guides and Usercentrics support summaries.</li><li>The claim that GTM template consent changes are invisible in the data layer is expected behaviour of the template API but was not confirmed in a test with a live container.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders.</footer>
+</body>
+</html>

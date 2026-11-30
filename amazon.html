@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Consent Signal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>window.CL_PLATFORM='amazon';</script>
+<script src="demo.js"></script>
+<script src="consent-listeners.js"></script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="SETTINGS_ID_TBC" async></script>
+<script>
+// Placeholder Amazon tag id. UNVERIFIED: the Amazon Ads tag snippet and the script URL below are NOT confirmed
+// against Amazon documentation. Replace with the snippet from your Amazon Ads account.
+var AMAZON_TAG_ID = new URLSearchParams(location.search).get('tag') || 'AMAZON_TAG_ID_TBC';
+function loadAmazonTag(){
+  if (window.__amznLoaded) return; window.__amznLoaded = 1;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://c.amazon-adsystem.com/aat/amzn.js'; // UNVERIFIED URL
+  document.head.appendChild(s);
+  window.amzn_tag_id = AMAZON_TAG_ID; // UNVERIFIED how the tag id is passed
+}
+// Amazon Consent Signal (ACS): per Amazon and Usercentrics pages, two values, amzn_user_data and amzn_ad_storage,
+// each GRANTED or DENIED, plus the country code. The tag is only loaded once ad storage is granted.
+(function(){
+  var iv = setInterval(function(){
+    var m = document.cookie.match(/amzn_consent=([^;]+)/); if (!m) return;
+    try { var c = JSON.parse(decodeURIComponent(m[1])); if (c.amzn_ad_storage === 'GRANTED') { loadAmazonTag(); clearInterval(iv); } } catch(e){}
+  }, 500);
+})();
+</script>
+
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
+<nav>
+<a href="index.html">Overview</a>
+<a href="blocked.html">1 · Blocked until consent</a>
+<a href="revoked.html">2 · Loaded, revoked</a>
+<a href="gtm.html">3 · Through GTM</a>
+<a href="server.html">4–5 · Server side</a>
+<a href="broken.html">6 · Broken setup</a>
+</nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a class="on" href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Amazon Ads tag with Amazon Consent Signal</h1><p>Amazon requires a consent signal for UK and EEA traffic: Amazon Consent Signal (ACS), an IAB TCF string or GPP. ACS has two values, amzn_user_data and amzn_ad_storage, each GRANTED or DENIED, plus the country code. The tag here loads only after ad storage is granted.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>CMP configuration needed</h2><ul><li>Usercentrics Admin: Configuration, CMP Settings, switch on <strong>Amazon Consent Signal</strong>, then publish. The script tag must be on the site.</li><li>Not available with the TCF template. The TCF string overrides ACS, and Amazon uses TCF if both are sent.</li><li>The integration stores a first-party cookie. Amazon tags must load after the CMP has written it.</li><li>Custom data processing services: pass consent through the Usercentrics CMP events to the Consent Signal API yourself.</li></ul></div><div class="note"><h2>Using this page</h2><ul><li>Manual mode and the Simulate buttons write an <code>amzn_consent</code> cookie in the shape described by Usercentrics and third-party guides, labelled as page script. The real cookie is written by the CMP.</li><li>The listener reads the cookie every half second and logs each change.</li><li>Use <code>?tag=...</code> to pass a real tag ID for testing.</li></ul></div><div class="note warn"><h2>Unverified</h2><ul><li>The Amazon Ads tag snippet and script URL (c.amazon-adsystem.com/aat/amzn.js) are not confirmed. Amazon pages could not be fetched (403) and no secondary source gave the snippet.</li><li>Amazon docs reportedly mention a consent library at c.amazon-adsystem.com/aat/amzn-consent.js. Function names are unknown, so it is not called.</li><li>Cookie key names beyond amzn_user_data and amzn_ad_storage (geo, timestamp) are unconfirmed. The cookie encoding (URL-encoded JSON) is an assumption.</li><li>What consent parameters Amazon requests carry is unknown. The decoder shows any consent-like parameters raw and says so when there are none.</li><li>Amazon Ad Tag event calls are not implemented, the shop buttons only log.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders.</footer>
+</body>
+</html>

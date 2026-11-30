@@ -29,3 +29,23 @@ button.ghost{background:#fff;border:1px solid var(--n400);color:var(--n700)}
 #meta-log .call .k{color:var(--n500)}
 .muted{color:var(--n500);font-size:14px}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--n500);font-size:13px}
+.nav2{width:100%;align-items:center;border-top:1px solid #343F4C;padding-top:8px}
+.nav2 .lbl{font-family:'Roboto Condensed',Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#92A1B3;font-size:13px;margin-right:4px}
+h3{font-family:'Roboto Condensed',Arial,sans-serif;font-size:16px;margin:16px 0 6px}
+.cl-controls{margin-bottom:4px}
+#cl-state table{border-collapse:collapse;font-size:14px}
+#cl-state th,#cl-state td{text-align:left;padding:4px 14px 4px 0;border-top:1px solid var(--n200)}
+#cl-log{list-style:none;margin:8px 0 0;padding:0;font-family:ui-monospace,Menlo,monospace;font-size:13px;max-height:420px;overflow:auto}
+#cl-log .row{display:grid;grid-template-columns:70px 50px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--n200);word-break:break-all}
+#cl-log .k{font-weight:700}
+#cl-log .sub{color:var(--n500)}
+#cl-log .api .k{color:#00578A}
+#cl-log .net .k{color:#B00020}
+#cl-log .cmp .k{color:#9A4214}
+#cl-log .page .k{color:var(--n500)}
+.note{border-left:4px solid var(--blue);background:#fff;border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+.note.warn{border-left-color:#C77700}
+.note h2{font-family:'Roboto Condensed',Arial,sans-serif;font-size:16px;margin:0 0 4px}
+.note ul{margin:4px 0 0;padding-left:20px}
+pre{background:#343F4C;color:#fff;border-radius:8px;padding:12px 16px;overflow:auto;font-size:13px}
+label{margin-right:12px;display:inline-block}

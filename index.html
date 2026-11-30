@@ -18,6 +18,7 @@
 <a href="server.html">4–5 · Server side</a>
 <a href="broken.html">6 · Broken setup</a>
 </nav>
+<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a></nav>
 </header>
 <main>
 <h1>What reaches Meta, with and without consent</h1>
@@ -29,6 +30,16 @@
 <div class="scenario"><div class="tag">Scenarios 4 and 5</div><h2>Server side</h2><p>Conversions API through sGTM and through Meta Signals Gateway.</p><a href="server.html">Open</a></div>
 <div class="scenario"><div class="tag">Scenario 6</div><h2>Broken setup</h2><p>Pixel fires on page load, before and regardless of the banner. What Meta receives without consent.</p><a href="broken.html">Open</a></div>
 </div>
+<h1 style="margin-top:32px">Other platforms' consent modes</h1>
+<p>The same idea for Google, Microsoft and Amazon. Each page has a listener that shows every consent call the page makes and every request to the platform, with the consent parameters decoded.</p>
+<div class="grid">
+<div class="scenario"><div class="tag">Google</div><h2>Consent Mode v2, hard-coded</h2><p>gtag.js with consent default denied. Switch between advanced (cookieless pings) and basic (blocked until consent).</p><a href="google.html">Open</a></div>
+<div class="scenario"><div class="tag">Google</div><h2>Consent Mode through GTM</h2><p>Usercentrics CMP template on Consent Initialization and Google tags with built-in consent checks.</p><a href="google-gtm.html">Open</a></div>
+<div class="scenario"><div class="tag">Microsoft</div><h2>UET consent mode</h2><p>uetq consent default denied, then an update on consent.</p><a href="microsoft.html">Open</a></div>
+<div class="scenario"><div class="tag">Amazon</div><h2>Amazon Consent Signal</h2><p>Amazon Ads tag with amzn_user_data and amzn_ad_storage.</p><a href="amazon.html">Open</a></div>
+<div class="scenario"><div class="tag">Server side</div><h2>Signals through sGTM</h2><p>How each signal would travel through server-side GTM. Explanation only.</p><a href="server-consent.html">Open</a></div>
+</div>
+<p class="muted">All tag IDs on these pages are placeholders. See README.md, "Placeholders to fill".</p>
 <p class="muted">Pixel ID 1873241850360700 · Usercentrics settings SETTINGS_ID_TBC · Open any page through Events Manager › Test events to see what Meta receives.</p>
 </main>
 <footer>Demo built by Usercentrics for testing. Not a real store.</footer>
