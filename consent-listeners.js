@@ -9,7 +9,10 @@
 //   d. "manual mode": listens to the Usercentrics UC_CONSENT event and sends the platform update from
 //      the page script (clearly labelled as page script, not the CMP). Plus Simulate accept / deny.
 //
-// UNVERIFIED items are marked "UNVERIFIED" in comments and are also shown on the pages.
+// Verification pass 30 Nov 2026: Microsoft (asc, uetq syntax) and Amazon (amznConsent, amzn_consent cookie, request fields)
+// are now confirmed from Microsoft help source files and Amazon published scripts. Items still open are marked "UNVERIFIED"
+// in comments and are also shown on the pages: gcs and gcd value decoding (Google documents no format), and live-captured
+// raw values on the wire.
 (function () {
   'use strict';
   var P = window.CL_PLATFORM || 'google';
@@ -133,7 +136,7 @@
     // bat.js replaces window.uetq with a UET object. Re-wrap whenever the object changes.
     setInterval(function () {
       if (window.uetq && !window.uetq.__clWrapped) wrapUetPush();
-      // Per a Microsoft Q&A thread: window.uetq.uetConfig.consent.adStorageAllowed (UNVERIFIED in official docs).
+      // Verified: Microsoft Q&A and the UET consent FAQ document window.uetq.uetConfig.consent.adStorageAllowed (and .enabled, .enforced).
       try {
         var c = window.uetq && window.uetq.uetConfig && window.uetq.uetConfig.consent;
         if (c && typeof c.adStorageAllowed === 'boolean') setState('UET adStorageAllowed', String(c.adStorageAllowed), 'read from UET object');
@@ -141,8 +144,9 @@
     }, 400);
   }
 
-  // Amazon: UNVERIFIED mechanism. Usercentrics and third-party guides describe a first-party cookie "amzn_consent"
-  // holding JSON {amzn_user_data, amzn_ad_storage, geo, timestamp}. Exact key names for geo/timestamp are not confirmed.
+  // Amazon: the first-party cookie "amzn_consent" is written by Amazon's own library amzn-consent.js (verified 30 Nov 2026 from the script).
+  // Value is URL-encoded JSON: {geo:{ipAddress,countryCode}, amazonConsentFormat:{amznAdStorage,amznUserData}, gpp, tcf, timestamp, version:"1"}.
+  // The library also fires the window event "amznConsentChange" with detail.consent holding that object.
   function readAmznCookie() {
     var m = document.cookie.split('; ').filter(function (r) { return r.indexOf('amzn_consent=') === 0; })[0];
     if (!m) return null;
@@ -157,9 +161,15 @@
     lastAmzn = s;
     if (!c) return;
     CL.log('api', 'amzn_consent cookie changed', [s]);
-    if (c.amzn_ad_storage) setState('amzn_ad_storage', c.amzn_ad_storage, 'amzn_consent cookie');
-    if (c.amzn_user_data) setState('amzn_user_data', c.amzn_user_data, 'amzn_consent cookie');
+    var f = c.amazonConsentFormat || {};
+    if (f.amznAdStorage) setState('amznAdStorage', f.amznAdStorage, 'amzn_consent cookie');
+    if (f.amznUserData) setState('amznUserData', f.amznUserData, 'amzn_consent cookie');
+    if (c.geo && c.geo.countryCode) setState('countryCode', c.geo.countryCode, 'amzn_consent cookie');
   }
+  window.addEventListener('amznConsentChange', function (e) {
+    var d = e && e.detail && e.detail.consent;
+    CL.log('api', 'amznConsentChange event (fired by Amazon consent library)', [d ? JSON.stringify(d) : 'detail.consent empty']);
+  });
   function hookAmazon() {
     pollAmznCookie();
     setInterval(pollAmznCookie, 500);
@@ -188,7 +198,8 @@
     var gcs = q.get('gcs');
     if (gcs) {
       // gcs format G1<ad_storage><analytics_storage>, 1 = granted, 0 = denied.
-      // UNVERIFIED in Google's own developer docs: documented by the community (for example Simo Ahava), not on the Google pages fetched.
+      // UNVERIFIED in Google's own developer docs (re-checked 30 Nov: Google says gcs carries ad_storage and analytics_storage but gives no value format).
+      // The G1xy decoding is documented by the community and CMP vendors (for example Simo Ahava, CookieHub).
       var m = /^G1([01])([01])$/.exec(gcs);
       if (m) lines.push('gcs=' + gcs + ' means ad_storage ' + yn(m[1]) + ', analytics_storage ' + yn(m[2]));
       else lines.push('gcs=' + gcs + ' (format not recognised)');
@@ -197,7 +208,7 @@
       lines.push('No gcs parameter: this hit carries no consent state.');
     }
     var gcd = q.get('gcd');
-    // gcd is a longer encoded string with one letter code per consent type. Letter meanings are not in Google's docs. Raw only.
+    // gcd is a longer encoded string with one letter code per consent type. Re-checked 30 Nov: Google documents that gcd is always sent and encodes the consent choices, but no letter codes. Raw only.
     if (gcd) lines.push('gcd=' + gcd + ' (encoded default and update state per consent type, letter codes not officially documented, shown raw)');
     if (q.get('npa') !== null) lines.push('npa=' + q.get('npa') + (q.get('npa') === '1' ? ' (non-personalised ads)' : ''));
     if (q.get('dma') !== null) lines.push('dma=' + q.get('dma') + ' (raw, Digital Markets Act flag)');
@@ -210,8 +221,9 @@
     if (q.get('ti')) lines.push('UET tag id: ' + q.get('ti'));
     if (q.get('ea')) lines.push('event action: ' + q.get('ea'));
     var asc = q.get('asc');
-    // UNVERIFIED: asc is not in any Microsoft or Usercentrics doc retrieved. G = granted, D = denied is a common observation only.
-    if (asc !== null) lines.push('asc=' + asc + (asc === 'G' ? ' (read as ad_storage granted, UNVERIFIED)' : asc === 'D' ? ' (read as ad_storage denied, UNVERIFIED)' : ' (meaning unknown, raw)'));
+    // Verified 30 Nov in Microsoft's help source (UET consent FAQ): asc in the Page Load event is G when consent is granted and D when denied.
+    // The consent page and Tag Helper show the words granted and denied. Only the raw value on a live request is not yet captured by us.
+    if (asc !== null) lines.push('asc=' + asc + (asc === 'G' || asc === 'granted' ? ' (ad_storage granted, per Microsoft FAQ)' : asc === 'D' || asc === 'denied' ? ' (ad_storage denied, per Microsoft FAQ)' : ' (value not documented, raw)'));
     else lines.push('No asc parameter on this request.');
     return lines;
   }
@@ -221,9 +233,21 @@
       if (/consent|gdpr|gpp|tcf|amzn|ad_storage|user_data|geo|country/i.test(k)) hits.push(k + '=' + v);
     });
     if (/\.js$/.test(url.pathname)) lines.push('Amazon script loaded');
-    // UNVERIFIED: which parameters Amazon's tag sends for consent is not documented in anything retrieved. Matching names shown raw.
-    if (hits.length) lines.push('Possible consent parameters (raw, UNVERIFIED meaning): ' + hits.join('  '));
-    else lines.push('No consent-like parameters in the URL (UNVERIFIED how Amazon\'s tag carries consent, it may use the amzn_consent cookie).');
+    // Read from Amazon's amzn.js (30 Nov 2026), not from documentation and not yet seen on a live EEA request:
+    // event hits are GET requests to /iu3 with pid (tag id), event, eventSource=amzn.js, gdpr, gdpr_pd, gdpr_consent (TCF),
+    // and amazonConsentString, a JSON string {geo:{countryCode,ipAddress}, consent:{amazonConsentFormat:{amzn_ad_storage,amzn_user_data}, gpp, tcf}}.
+    var q = url.searchParams;
+    if (q.get('pid')) lines.push('Amazon tag id (pid): ' + q.get('pid') + ', event: ' + (q.get('event') || ''));
+    var acs = q.get('amazonConsentString');
+    if (acs) {
+      try {
+        var o = JSON.parse(acs), f = (o.consent && o.consent.amazonConsentFormat) || {};
+        lines.push('amazonConsentString: amzn_ad_storage=' + f.amzn_ad_storage + ', amzn_user_data=' + f.amzn_user_data + ', country=' + ((o.geo && o.geo.countryCode) || 'none'));
+      } catch (e) { lines.push('amazonConsentString (not valid JSON, raw): ' + acs); }
+    } else if (q.get('pid')) {
+      lines.push('No amazonConsentString on this event hit (no consent object was set before the event).');
+    }
+    if (hits.length) lines.push('Consent-like parameters (raw): ' + hits.join('  '));
     return lines;
   }
   var seen = {};
@@ -260,10 +284,15 @@
       window.uetq = window.uetq || [];
       window.uetq.push('consent', 'update', { ad_storage: g(v.ad) });
     } else if (P === 'amazon') {
-      // UNVERIFIED: writes the amzn_consent cookie shape described by Usercentrics and third-party guides.
-      // The real cookie is written by the CMP (or Amazon's consent library). This is a demo stand-in.
-      var obj = { amzn_user_data: v.ad ? 'GRANTED' : 'DENIED', amzn_ad_storage: v.ad ? 'GRANTED' : 'DENIED', geo: 'DE', timestamp: new Date().toISOString() };
-      document.cookie = 'amzn_consent=' + encodeURIComponent(JSON.stringify(obj)) + '; path=/; max-age=31536000; SameSite=Lax';
+      // Verified 30 Nov: Amazon's library amzn-consent.js defines window.amznConsent. The object form below is what Amazon's own GTM template calls.
+      // The real cookie is written by the CMP (or by this library). If the library did not load, fall back to writing the same cookie shape by hand.
+      if (typeof window.amznConsent === 'function') {
+        window.amznConsent({ countryCode: 'DE', enableAdStorage: !!v.ad, enableUserData: !!v.ad });
+      } else {
+        var obj = { geo: { ipAddress: '', countryCode: 'DE' }, amazonConsentFormat: { amznAdStorage: v.ad ? 'GRANTED' : 'DENIED', amznUserData: v.ad ? 'GRANTED' : 'DENIED' }, gpp: '', tcf: '', timestamp: new Date().toISOString(), version: '1' };
+        document.cookie = 'amzn_consent=' + encodeURIComponent(JSON.stringify(obj)) + '; path=/; max-age=2419200; SameSite=Strict' + (location.protocol === 'https:' ? '; Secure' : '');
+        window.dispatchEvent(new CustomEvent('amznConsentChange', { detail: { consent: obj } }));
+      }
       pollAmznCookie();
       if (typeof window.loadAmazonTag === 'function' && v.ad) window.loadAmazonTag();
     }
@@ -352,7 +381,15 @@
       window.uetq.push('event', name, { revenue_value: params.value, currency: params.currency });
       CL.log('page', 'Shop event ' + name + ' sent to uetq', [JSON.stringify(params)]);
     } else {
-      CL.log('page', 'Shop event ' + name + ' (Amazon event call not implemented, UNVERIFIED API)', []);
+      // Verified 30 Nov from Amazon's GTM template: amzn('trackEvent', eventName, attributes). Standard names include AddToShoppingCart and Off-AmazonPurchases.
+      // Only sent when a real tag id is passed with ?tag=... and the tag has loaded, otherwise logged only.
+      var amznName = name === 'add_to_cart' ? 'AddToShoppingCart' : name === 'purchase' ? 'Off-AmazonPurchases' : name;
+      var attrs = { value: params.value, currencyCode: params.currency };
+      if (typeof window.amznTrack === 'function' && window.amznTrack(amznName, attrs)) {
+        CL.log('page', 'Shop event ' + amznName + ' sent to amzn()', [JSON.stringify(attrs)]);
+      } else {
+        CL.log('page', 'Shop event ' + amznName + ' not sent (tag not loaded: no ad storage consent, or placeholder tag id)', [JSON.stringify(attrs)]);
+      }
     }
   };
 

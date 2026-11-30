@@ -39,7 +39,7 @@ Manual mode maps Usercentrics categories to signals: `marketing` to ad_storage, 
 | `GOOGLE_TAG_ID_TBC` | `google.html`, comment in `server-consent.html` | Google tag ID, `G-` (GA4) or `AW-` (Google Ads) |
 | `GTM_CONTAINER_TBC` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
 | `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
-| `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the snippet in the page is unverified) |
+| `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
 | `SGTM_URL_TBC` | `server-consent.html` | URL of a server-side GTM container on your own subdomain |
 
 CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then publish):
@@ -49,6 +49,8 @@ CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then
 - Amazon Consent Signal on. Not available with the TCF template.
 - Services in the right categories: marketing services for the ad signals, the analytics service in a category that maps to analytics_storage.
 
-## Unverified points
+## Verification status (30 Nov 2026)
 
-Marked `UNVERIFIED` in code comments and shown on each page. Summary: Microsoft `asc` meaning, Google `gcs` and `gcd` decoding (community documented), the Amazon tag snippet and script URL, the Amazon cookie shape and what Amazon requests carry, the UET snippet text, the GTM template trigger and template names.
+Verified: Microsoft UET base tag, consent default and update syntax, default if unset, `asc` (G or D per Microsoft FAQ), Amazon `amznConsent` call, `amzn_consent` cookie shape, `amznConsentChange` event, tag script URL and commands, Events API consent object. Sources: Microsoft help source files in github.com/MicrosoftDocs/Advertising, Amazon published scripts and GTM templates.
+
+Still open, marked `UNVERIFIED` in code comments and shown on each page: Google `gcs` and `gcd` value decoding (Google documents no format), raw `asc` value and Amazon `amazonConsentString` on live requests (read from docs and script code, not captured), Amazon console snippet, the GTM template trigger and template names for Usercentrics.
