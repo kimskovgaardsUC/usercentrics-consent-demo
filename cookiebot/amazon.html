@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookiebot · Amazon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Cookiebot first in the head, auto-blocking on. Placeholder CBID: replace COOKIEBOT_CBID_TBC (see README). -->
+<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="COOKIEBOT_CBID_TBC" data-blockingmode="auto" type="text/javascript"></script>
+<script>window.CL_PLATFORM='amazon';</script>
+<script src="cookiebot-listeners.js"></script>
+<script>
+// Placeholder Amazon tag id. Override for a test without editing: amazon.html?tag=YOUR_TAG_ID
+var AMAZON_TAG_ID = new URLSearchParams(location.search).get('tag') || 'AMAZON_TAG_ID_TBC';
+// Queue stub and commands rebuilt from Amazon's GTM template (same as the Usercentrics page, console snippet not seen). No consent code here.
+window.amzn = window.amzn || function(){ (window.amzn.q = window.amzn.q || []).push(arguments); };
+window.amznTrack = function(name, attrs){ if (AMAZON_TAG_ID === 'AMAZON_TAG_ID_TBC') return false; window.amzn('trackEvent', name, attrs); return true; };
+amzn('setRegion', 'EU');
+amzn('addTag', AMAZON_TAG_ID);
+amzn('trackEvent', 'PageView', {});
+</script>
+<script async src="https://c.amazon-adsystem.com/aat/amzn.js"></script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE · COOKIEBOT</a>
+<nav class="nav3"><span class="lbl">Cookiebot versions</span><a href="index.html">Overview</a><a href="meta.html">Meta Pixel</a><a href="google.html">Google</a><a href="microsoft.html">Microsoft UET</a><a class="on" href="amazon.html">Amazon</a></nav>
+<nav class="nav2"><span class="lbl">Usercentrics CMP versions</span><a href="../index.html">Back to the Usercentrics demo</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Cookiebot version</div><h1>Amazon Ads tag with Amazon Consent Signal via Cookiebot</h1><p>The Amazon tag is hard-coded without any consent code. Cookiebot lists Amazon Consent Signal among the signals it sends. The listener reads the <code>amzn_consent</code> cookie and the <code>amznConsentChange</code> event and shows any consent-like parameter on requests to amazon-adsystem.com.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>How the tag is handled here</h2><ul><li>The tag sits in the page as a normal script. There is no <code>data-cookieconsent</code> attribute and no consent code on the tag. Cookiebot's scanner is meant to find the tag on the live domain and categorise it, and auto-blocking (<code>data-blockingmode="auto"</code>) is meant to hold it until the visitor consents to that category.</li><li>Placeholder AMAZON_TAG_ID_TBC: events are not sent with the placeholder. Add <code>?tag=...</code> for a real tag ID. The queue stub is a reconstruction, the console snippet was not seen.</li><li>Setup steps for the Cookiebot account, the CBID and the scan are in README.md, section "Cookiebot".</li></ul></div>
+<div class="note warn"><h2>Unverified</h2><ul><li>Cookiebot sends the Amazon Consent Signal: the Cookiebot page names ACS among the signals it sends to Google, Microsoft and Amazon, but does not explain how, from which category, or whether it is automatic. If it does not, this page shows no signal, which is itself the finding.</li><li>Whether Cookiebot writes the <code>amzn_consent</code> cookie. This page does not load Amazon's amzn-consent.js.</li><li>Checked against Cookiebot's developer page on 30 Nov: the script attributes, the <code>Cookiebot.consent</code> properties, <code>renew</code>, <code>show</code>, <code>withdraw</code>, <code>submitCustomConsent</code> and the <code>CookiebotOn...</code> events. Not checked on a live CBID yet: whether auto-blocking catches this exact tag, because the CBID is a placeholder.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders. This page loads Cookiebot only, never the Usercentrics CMP.</footer>
+</body>
+</html>

@@ -40,6 +40,7 @@ Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps 
 | `GTM_CONTAINER_TBC` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
 | `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
 | `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
+| `COOKIEBOT_CBID_TBC` | `data-cbid` on every page in `cookiebot/` | Cookiebot domain group ID (CBID) for kimskovgaardsuc.github.io |
 | `SGTM_URL_TBC` | `server-consent.html` | URL of a server-side GTM container on your own subdomain |
 
 CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then publish):
@@ -61,3 +62,40 @@ Still open, marked `UNVERIFIED` in code comments and shown on each page: Google 
 - A service named exactly "Facebook Pixel" in the Usercentrics setting (Marketing). `blocked.html` uses `type="text/plain" data-usercentrics="Facebook Pixel"`, which the CMP only releases when the name matches.
 - `gtm.html`: in GTM-TB6B82X2 a Meta Pixel tag for 1873241850360700, fired by a trigger on Usercentrics consent for the Facebook Pixel service, plus event tags for add_to_cart and purchase.
 - Usercentrics documents no Meta consent signal and no Meta SDK mediation. Pixel blocking and trigger gating are the only routes today.
+
+## Cookiebot
+
+The `cookiebot/` folder is a Cookiebot version of the store. It loads Cookiebot only, never the Usercentrics CMP. The tags are hard-coded as normal scripts with no `data-cookieconsent` attribute and no consent code. The approach: Cookiebot's scanner detects the tags on the live domain, and auto-blocking (`data-blockingmode="auto"`) holds them until the visitor consents to their category. Link from the main nav: "Cookiebot versions". The listener is `cookiebot/cookiebot-listeners.js`, standalone so the Usercentrics listener is untouched. Style comes from `../style.css`.
+
+Pages:
+
+- `cookiebot/index.html`: overview.
+- `cookiebot/meta.html`: Meta Pixel 1873241850360700 hard-coded, PageView on load, AddToCart and Purchase buttons.
+- `cookiebot/google.html`: gtag.js hard-coded with placeholder `GOOGLE_TAG_ID_TBC`, `?id=` override (written with `document.write`). No consent default in the page, Cookiebot sets Google Consent Mode.
+- `cookiebot/microsoft.html`: UET base tag, placeholder `UET_TAG_ID_TBC`, `?ti=` override. No consent code.
+- `cookiebot/amazon.html`: Amazon tag, placeholder `AMAZON_TAG_ID_TBC`, `?tag=` override. No consent code, `amzn-consent.js` not loaded.
+
+Listener panels, source is always "CMP only":
+
+- Cookiebot state read from `window.Cookiebot`: `consent.necessary/preferences/statistics/marketing/method`, `hasResponse`, `consented`, `declined`, `regulations.gdprApplies`.
+- Cookiebot events logged: `CookiebotOnConsentReady`, `CookiebotOnLoad`, `CookiebotOnAccept`, `CookiebotOnDecline`, `CookiebotOnDialogDisplay`.
+- Consent API calls seen: `gtag('consent', ...)` on dataLayer (Google), `uetq.push('consent', ...)` (Microsoft), `amzn_consent` cookie and `amznConsentChange` event (Amazon). Calls Cookiebot made before the listener loaded are replayed.
+- Decoded requests to Meta, Google, Microsoft and Amazon, same decoding as the Usercentrics pages.
+- Buttons: Change consent (`Cookiebot.renew()`), Show banner (`Cookiebot.show()`), Simulate accept and deny (`Cookiebot.submitCustomConsent(...)`, so Cookiebot stays the source), Reset consent (`Cookiebot.withdraw()`, then clears storage and cookies).
+
+Setup Kim must do:
+
+1. Cookiebot account with the domain kimskovgaardsuc.github.io added to a domain group. Copy the CBID and replace `COOKIEBOT_CBID_TBC` in the five pages in `cookiebot/`.
+2. Publish the site to GitHub Pages. Cookiebot scans the live domain, not localhost.
+3. Run a scan in Cookiebot after the site is live. Use real tag IDs where possible (`?id=`, `?ti=`, `?tag=` only change the page at runtime, the scanner needs the IDs in the live page, so replace the placeholders in the files for a scan).
+4. Check the scan categorised the Meta, Google, Microsoft and Amazon cookies as Marketing or Statistics. Fix categories manually if not.
+5. Check auto-blocking is on (the script has `data-blockingmode="auto"`).
+6. Check Google Consent Mode is enabled in the Cookiebot admin (not turned off with `data-consentmode="disabled"`).
+
+Limitation: the scanner only finds cookies the tags actually set. Tags with placeholder IDs (Microsoft, Amazon, Google without a real ID) may not set cookies, so they may not be detected or blocked by auto-blocking. Expect the Meta page to be the most reliable one.
+
+Cookiebot verification status (30 Nov 2026):
+
+- Verified on Cookiebot's developer page (cookiebot.com/en/developer): script attributes `data-cbid`, `data-blockingmode`, `data-consentmode` (set to "disabled" to turn off Google Consent Mode), `data-culture`; `Cookiebot.consent.*`, `consented`, `declined`, `hasResponse`, `show`, `hide`, `renew`, `withdraw`, `submitCustomConsent(preferences, statistics, marketing)`; the five events above.
+- Unverified: Google Consent Mode on by default (Cookiebot's Consent Mode v2 page only says it recommends activating it), the Marketing category mapping to Google signals, Cookiebot sending Microsoft UET consent (its Microsoft page says it activates automatically, no category named) and the Amazon Consent Signal (named, no mechanism described), whether auto-blocking catches these exact tags, gcs and gcd decoding, the raw `asc` value and Amazon fields on live requests. Cookiebot's support article on Google Consent Mode returned 403 and was not read. All are marked in code comments and on each page.
+- Kim's earlier test repo CbGdprGcmTest uses the same script tag and `data-blockingmode="auto"`, but with a manual consent default marked `data-cookieconsent="ignore"`. This demo drops that on purpose.

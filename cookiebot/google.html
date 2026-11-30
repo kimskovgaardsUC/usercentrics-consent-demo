@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookiebot · Google</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Cookiebot first in the head, auto-blocking on. Placeholder CBID: replace COOKIEBOT_CBID_TBC (see README). -->
+<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="COOKIEBOT_CBID_TBC" data-blockingmode="auto" type="text/javascript"></script>
+<script>window.CL_PLATFORM='google';</script>
+<script src="cookiebot-listeners.js"></script>
+<script>
+// Placeholder. GA4 id (G-...) or Google Ads id (AW-...). Override for a test without editing: google.html?id=G-XXXX
+var GOOGLE_TAG_ID = new URLSearchParams(location.search).get('id') || 'GOOGLE_TAG_ID_TBC';
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+// No consent default here: Cookiebot sets Google Consent Mode itself. The tag below is a plain gtag.js tag, no consent code.
+document.write('<script async src="https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GOOGLE_TAG_ID) + '"><\/script>');
+gtag('js', new Date());
+gtag('config', GOOGLE_TAG_ID);
+</script>
+</head>
+<body>
+<header>
+<a href="index.html">NORDLYS COFFEE · DEMO STORE · COOKIEBOT</a>
+<nav class="nav3"><span class="lbl">Cookiebot versions</span><a href="index.html">Overview</a><a href="meta.html">Meta Pixel</a><a class="on" href="google.html">Google</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a></nav>
+<nav class="nav2"><span class="lbl">Usercentrics CMP versions</span><a href="../index.html">Back to the Usercentrics demo</a></nav>
+</header>
+<main>
+<div class="scenario"><div class="tag">Cookiebot version</div><h1>Google tag with Cookiebot Google Consent Mode</h1><p>gtag.js is hard-coded, without any consent default in the page. Cookiebot sets Google Consent Mode itself. The listener shows the consent commands Cookiebot pushes to dataLayer and the requests to Google with the consent parameters decoded.</p></div>
+<div class="grid">
+<div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
+<button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
+<div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
+</div>
+<div class="note"><h2>How the tag is handled here</h2><ul><li>The tag sits in the page as a normal script. There is no <code>data-cookieconsent</code> attribute and no consent code on the tag. Cookiebot's scanner is meant to find the tag on the live domain and categorise it, and auto-blocking (<code>data-blockingmode="auto"</code>) is meant to hold it until the visitor consents to that category.</li><li>Placeholder GOOGLE_TAG_ID_TBC makes gtag.js load but sends no real hits, and the scanner may not see cookies. Add <code>?id=G-XXXX</code> to the URL for a real tag. The tag is written with <code>document.write</code> to allow the override.</li><li>Google Consent Mode is not turned off here (<code>data-consentmode="disabled"</code> not set).</li><li>Setup steps for the Cookiebot account, the CBID and the scan are in README.md, section "Cookiebot".</li></ul></div>
+<div class="note warn"><h2>Unverified</h2><ul><li>Cookiebot sets Google Consent Mode by default: stated by Kim, but Cookiebot's Consent Mode v2 page only says it recommends activating it. Check the setting in the Cookiebot admin. The listener shows what is actually sent.</li><li>The category to signal mapping (Marketing to ad_storage, ad_user_data and ad_personalization, Statistics to analytics_storage) is not documented on the pages checked. The listener shows the real result.</li><li>gcs decoding comes from community and CMP vendor documentation. gcd shown raw.</li><li>Whether auto-blocking also holds gtag.js written with document.write.</li><li>Checked against Cookiebot's developer page on 30 Nov: the script attributes, the <code>Cookiebot.consent</code> properties, <code>renew</code>, <code>show</code>, <code>withdraw</code>, <code>submitCustomConsent</code> and the <code>CookiebotOn...</code> events. Not checked on a live CBID yet: whether auto-blocking catches this exact tag, because the CBID is a placeholder.</li></ul></div>
+</main>
+<footer>Demo built by Usercentrics for testing. Not a real store. All account IDs are placeholders. This page loads Cookiebot only, never the Usercentrics CMP.</footer>
+</body>
+</html>
