@@ -389,7 +389,7 @@
       if (typeof window.amznTrack === 'function' && window.amznTrack(amznName, attrs)) {
         CL.log('page', 'Shop event ' + amznName + ' sent to amzn()', [JSON.stringify(attrs)]);
       } else {
-        CL.log('page', 'Shop event ' + amznName + ' not sent (tag not loaded: no ad storage consent, or placeholder tag id)', [JSON.stringify(attrs)]);
+        CL.log('page', 'Shop event ' + amznName + ' not sent (tag not loaded: ad storage not granted yet)', [JSON.stringify(attrs)]);
       }
     }
   };

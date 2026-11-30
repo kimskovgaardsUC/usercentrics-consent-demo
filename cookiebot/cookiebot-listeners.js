@@ -227,7 +227,7 @@
     } else {
       var n = name === 'add_to_cart' ? 'AddToShoppingCart' : name === 'purchase' ? 'Off-AmazonPurchases' : name;
       if (typeof window.amznTrack === 'function' && window.amznTrack(n, { value: params.value, currencyCode: params.currency })) CL.log('page', 'amzn trackEvent ' + n, [JSON.stringify(params)]);
-      else CL.log('page', 'amzn trackEvent ' + n + ' queued or not sent', ['Placeholder tag id, or the tag is held back until consent.']);
+      else CL.log('page', 'amzn trackEvent ' + n + ' queued or not sent', ['The tag is not loaded yet or is held back until consent.']);
     }
   };
 

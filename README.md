@@ -38,8 +38,8 @@ Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps 
 | `xC-jAQcV4UDX8C` (set 30 Nov) | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
 | `G-RDFMH158CR` (set 30 Nov) | `google.html`, `cookiebot/google.html`, `server-consent.html` | Kim's GA4 test property |
 | `GTM-TB6B82X2` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
-| `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
-| `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
+| UET tag ID (default dummy `999000123`) | `microsoft.html` | Dummy, no account. Real Microsoft Advertising UET tag ID via `?ti=` or in the file |
+| Amazon tag ID (default dummy UUID `6f1c2a7e-3b84-4d59-9a0e-5c7d21b8e4f3`) | `amazon.html` | Dummy, no account. Amazon requires a UUID. Real ID via `?tag=` or in the file, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
 | `6a4ea0d8-45b1-4607-a98f-8c2c737ecf07` (set 30 Nov) | `data-cbid` on every page in `cookiebot/` | Cookiebot domain group ID (CBID) for kimskovgaardsuc.github.io |
 | `SGTM_URL_TBC` | `server-consent.html` | URL of a server-side GTM container on your own subdomain |
 
@@ -72,8 +72,8 @@ Pages:
 - `cookiebot/index.html`: overview.
 - `cookiebot/meta.html`: Meta Pixel 1873241850360700 hard-coded, PageView on load, AddToCart and Purchase buttons.
 - `cookiebot/google.html`: gtag.js hard-coded with G-RDFMH158CR. No consent default in the page, Cookiebot sets Google Consent Mode.
-- `cookiebot/microsoft.html`: UET base tag, placeholder `UET_TAG_ID_TBC`, `?ti=` override. No consent code.
-- `cookiebot/amazon.html`: Amazon tag, placeholder `AMAZON_TAG_ID_TBC`, `?tag=` override. No consent code, `amzn-consent.js` not loaded.
+- `cookiebot/microsoft.html`: UET base tag, dummy tag ID `999000123`, `?ti=` override. No consent code.
+- `cookiebot/amazon.html`: Amazon tag, dummy UUID tag ID, `?tag=` override. No consent code, `amzn-consent.js` not loaded.
 
 Listener panels, source is always "CMP only":
 
@@ -99,3 +99,21 @@ Cookiebot verification status (30 Nov 2026):
 - Verified on Cookiebot's developer page (cookiebot.com/en/developer): script attributes `data-cbid`, `data-blockingmode`, `data-consentmode` (set to "disabled" to turn off Google Consent Mode), `data-culture`; `Cookiebot.consent.*`, `consented`, `declined`, `hasResponse`, `show`, `hide`, `renew`, `withdraw`, `submitCustomConsent(preferences, statistics, marketing)`; the five events above.
 - Unverified: Google Consent Mode on by default (Cookiebot's Consent Mode v2 page only says it recommends activating it), the Marketing category mapping to Google signals, Cookiebot sending Microsoft UET consent (its Microsoft page says it activates automatically, no category named) and the Amazon Consent Signal (named, no mechanism described), whether auto-blocking catches these exact tags, gcs and gcd decoding, the raw `asc` value and Amazon fields on live requests. Cookiebot's support article on Google Consent Mode returned 403 and was not read. All are marked in code comments and on each page.
 - Kim's earlier test repo CbGdprGcmTest uses the same script tag and `data-blockingmode="auto"`, but with a manual consent default marked `data-cookieconsent="ignore"`. This demo drops that on purpose.
+
+## How to verify without an account
+
+No Microsoft Advertising or Amazon Ads account is needed. Both pages run with dummy IDs (labelled "Dummy ID, no account" on the pages) and still send real requests to the right endpoints. Checked 30 Nov 2026 by reading bat.js, amzn.js and amzn-consent.js and with curl.
+
+Findings:
+
+- No official test or sample tag ID, sandbox or test mode exists for UET or the Amazon tag. None found in Microsoft's help or Q&A, in bat.js, amzn.js, amzn-consent.js or Amazon's GTM template (github.com/amzn/ads-pao-amznjs-gtm-template). Unverified: Amazon documentation pages return 403 here, so nothing there was read.
+- Microsoft: bat.js accepts any `ti` (only strips characters other than word characters and "-"). It loads `https://bat.bing.com/p/action/<ti>.js` and sends hits to `https://bat.bing.com/action/0` and consent pings to `/actionp/0` with `evt=consent`. All answered 200 or 204 for the dummy. `asc` (G or D) is added to each hit when consent mode is on (bat.js code). Dummy ID: `999000123`, nine digits like real IDs, chosen above the range of IDs we know to avoid hitting a real advertiser. Format check only, not a guarantee. Microsoft has debug helpers (`bat_debug` and `bat_dbgff` URL parameters, `_uetdbg` cookie) that serve the UET Tag Helper. Not needed here.
+- Amazon: amzn.js only accepts a UUID as tag ID (regex, "Invalid ad tag provided" otherwise). The old text placeholder therefore sent nothing. Dummy: `6f1c2a7e-3b84-4d59-9a0e-5c7d21b8e4f3` (random UUID v4). Events go to `https://aax-eu.amazon-adsystem.com/s/iu3` (region EU, set on the page) with `pid`, `event`, `eventSource=amzn.js`. The endpoint answered 200 for a dummy pid. Consent parameters on the hit (`gdpr`, `gdpr_pd`, `gdpr_consent`, `amazonConsentString` with `amzn_ad_storage` and `amzn_user_data`) are read from code, not yet seen live.
+
+What to check live (DevTools):
+
+- Microsoft: Network, filter `bat.bing.com`, read `asc` on the `evt=pageLoad` hit before and after the choice (expected D then G). Console: `window.uetq.uetConfig.consent.enabled` and `.adStorageAllowed`. UET Tag Helper (Chrome or Edge extension): switch on, reload, read `asc` on the Page Load event (Microsoft Support answer, learn.microsoft.com/en-us/answers/questions/5700812). Unverified: whether Tag Helper accepts the dummy ID. Caveat from bat.js: UET enforces denied itself in EEA time zones, so check the update to granted, not only the start state.
+- Amazon: Network, filter `amazon-adsystem.com`, find the `iu3` hit with `pid` after ad storage is granted. Console: the `amzn_consent` cookie and `[AAT]` log lines. Amazon's GTM template documents that no tag fires with ad_storage or ad_user_data denied, and that the consent library starts at DENIED. The pages do the same by loading the tag only after GRANTED.
+- The listener panel decodes these requests live ("what the platform would receive"), so it can be shown next to DevTools.
+- Not possible without an account: the Consent Signal column in Microsoft Advertising, anything in the Amazon Ads console.
+- Cookiebot scanner: it can now see requests and cookies from both tags without real IDs. Whether it categorises them is untested (CBID is a placeholder).
