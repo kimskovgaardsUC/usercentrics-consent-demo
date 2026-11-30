@@ -35,7 +35,7 @@ Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps 
 
 | Placeholder | Where | What Kim must provide |
 |---|---|---|
-| `SETTINGS_ID_TBC` | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
+| `xC-jAQcV4UDX8C` (set 30 Nov) | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
 | `GOOGLE_TAG_ID_TBC` | `google.html`, comment in `server-consent.html` | Google tag ID, `G-` (GA4) or `AW-` (Google Ads) |
 | `GTM_CONTAINER_TBC` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
 | `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
