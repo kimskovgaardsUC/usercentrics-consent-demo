@@ -10,13 +10,13 @@
 <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="6a4ea0d8-45b1-4607-a98f-8c2c737ecf07" data-blockingmode="auto" type="text/javascript"></script>
 <script>window.CL_PLATFORM='google';</script>
 <script src="cookiebot-listeners.js"></script>
+<!-- Plain Google tag, hard-coded so Cookiebot's scanner and auto-blocking see it. Kim's GA4 property G-RDFMH158CR. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RDFMH158CR"></script>
 <script>
-// Placeholder. GA4 id (G-...) or Google Ads id (AW-...). Override for a test without editing: google.html?id=G-XXXX
-var GOOGLE_TAG_ID = new URLSearchParams(location.search).get('id') || 'GOOGLE_TAG_ID_TBC';
+var GOOGLE_TAG_ID = 'G-RDFMH158CR';
 window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
-// No consent default here: Cookiebot sets Google Consent Mode itself. The tag below is a plain gtag.js tag, no consent code.
-document.write('<script async src="https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GOOGLE_TAG_ID) + '"><\/script>');
+// No consent default here: Cookiebot sets Google Consent Mode itself.
 gtag('js', new Date());
 gtag('config', GOOGLE_TAG_ID);
 </script>

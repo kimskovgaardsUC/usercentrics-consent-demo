@@ -36,7 +36,7 @@ Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps 
 | Placeholder | Where | What Kim must provide |
 |---|---|---|
 | `xC-jAQcV4UDX8C` (set 30 Nov) | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
-| `GOOGLE_TAG_ID_TBC` | `google.html`, comment in `server-consent.html` | Google tag ID, `G-` (GA4) or `AW-` (Google Ads) |
+| `G-RDFMH158CR` (set 30 Nov) | `google.html`, `cookiebot/google.html`, `server-consent.html` | Kim's GA4 test property |
 | `GTM-TB6B82X2` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
 | `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
 | `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
@@ -71,7 +71,7 @@ Pages:
 
 - `cookiebot/index.html`: overview.
 - `cookiebot/meta.html`: Meta Pixel 1873241850360700 hard-coded, PageView on load, AddToCart and Purchase buttons.
-- `cookiebot/google.html`: gtag.js hard-coded with placeholder `GOOGLE_TAG_ID_TBC`, `?id=` override (written with `document.write`). No consent default in the page, Cookiebot sets Google Consent Mode.
+- `cookiebot/google.html`: gtag.js hard-coded with G-RDFMH158CR. No consent default in the page, Cookiebot sets Google Consent Mode.
 - `cookiebot/microsoft.html`: UET base tag, placeholder `UET_TAG_ID_TBC`, `?ti=` override. No consent code.
 - `cookiebot/amazon.html`: Amazon tag, placeholder `AMAZON_TAG_ID_TBC`, `?tag=` override. No consent code, `amzn-consent.js` not loaded.
 

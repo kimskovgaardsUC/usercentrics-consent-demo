@@ -26,7 +26,7 @@
 
 <div class="grid">
 <div class="scenario"><div class="tag">Google</div><h2>Consent Mode through sGTM</h2><p>The Google tag in the browser is pointed at the server container. The consent state travels with every hit as the gcs and gcd parameters (and npa, dma where present). The GA4 client in the server container reads them, and server tags respect the consent state.</p>
-<pre>gtag('config', 'GOOGLE_TAG_ID_TBC', {
+<pre>gtag('config', 'G-RDFMH158CR', {
   server_container_url: 'SGTM_URL_TBC'
 });</pre><p class="muted">Needs: server container on SGTM_URL_TBC, GA4 client, the tags to forward to.</p></div>
 <div class="scenario"><div class="tag">Microsoft</div><h2>UET consent in a server setup</h2><p>The UET tag stays in the browser and sends ad_storage in its requests (the asc parameter). If a server container forwards Microsoft events through the Conversions API, each event carries <code>adStorageConsent</code> with G (granted) or D (denied). By default all events without the field are processed as granted, so the server container must send it explicitly and check the consent state before forwarding.</p><p class="muted">Verified 30 Nov in Microsoft's Conversions API guide (learn.microsoft.com, uet-conversion-api-integration). D events are not used for any advertising purpose, including attribution and retargeting.</p></div>
