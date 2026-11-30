@@ -314,7 +314,8 @@
       'status ' + c.status + ', type ' + c.type + ', fromUserAction ' + c.fromUserAction,
       'categories: ' + Object.keys(cats).map(function (k) { return k + '=' + cats[k].state; }).join(', ')
     ]);
-    if (CL.source() === 'manual' && c.type === 'EXPLICIT') CL.applyFromCmp(d);
+    // Apply on every event: at init (stored state, fromUserAction false) and on each change. Usercentrics docs warn that c.type is not a reliable page-load test.
+    if (CL.source() === 'manual') CL.applyFromCmp(d);
   });
 
   // ---------- UI ----------

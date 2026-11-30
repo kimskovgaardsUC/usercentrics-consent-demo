@@ -29,7 +29,7 @@ Other platforms' consent modes (listener in `consent-listeners.js`):
 - "Simulate accept" and "Simulate deny" send the update directly, no CMP setting needed.
 - Test without editing files: `google.html?id=G-XXXX`, `google-gtm.html?gtm=GTM-XXXX` (and `&pagedefault=off`), `microsoft.html?ti=12345678`, `amazon.html?tag=...`.
 
-Manual mode maps Usercentrics categories to signals: `marketing` to ad_storage, ad_user_data, ad_personalization (Microsoft ad_storage, Amazon both values), `functional` to analytics_storage. A category counts as granted only when its state is `ALL_ACCEPTED`. Change it in `CL.applyFromCmp`.
+Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps by service (data processing service template): Google ad services set ad_storage, ad_user_data and ad_personalization together, GA and GA4 set analytics_storage, and Microsoft UET is granted only when all listed Microsoft services in use are consented. Manual mode instead maps Usercentrics categories to signals: `marketing` to ad_storage, ad_user_data, ad_personalization (Microsoft ad_storage, Amazon both values), `functional` to analytics_storage. A category counts as granted only when its state is `ALL_ACCEPTED`. Change it in `CL.applyFromCmp`.
 
 ## Placeholders to fill
 
@@ -47,10 +47,17 @@ CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then
 - Google Consent Mode on (google.html, google-gtm.html). For GTM also the Usercentrics CMP template in the container, on Consent Initialization.
 - Microsoft UET Consent Mode on. Needs at least one listed Microsoft service in the configuration. Not available with TCF. Remove any `uetConfig` script override.
 - Amazon Consent Signal on. Not available with the TCF template.
-- Services in the right categories: marketing services for the ad signals, the analytics service in a category that maps to analytics_storage.
+- The right services in the setting: the Google services (Google Ads, GA4 and so on) for Google Consent Mode, the listed Microsoft services for UET Consent Mode. The CMP maps by service, not by category.
+- Amazon Consent Signal: per the Usercentrics script docs it is forwarded automatically and on by default, switched off with `acsConfig`. No Admin toggle or TCF rule is documented, so check it in Admin.
 
 ## Verification status (30 Nov 2026)
 
 Verified: Microsoft UET base tag, consent default and update syntax, default if unset, `asc` (G or D per Microsoft FAQ), Amazon `amznConsent` call, `amzn_consent` cookie shape, `amznConsentChange` event, tag script URL and commands, Events API consent object. Sources: Microsoft help source files in github.com/MicrosoftDocs/Advertising, Amazon published scripts and GTM templates.
 
 Still open, marked `UNVERIFIED` in code comments and shown on each page: Google `gcs` and `gcd` value decoding (Google documents no format), raw `asc` value and Amazon `amazonConsentString` on live requests (read from docs and script code, not captured), Amazon console snippet, the GTM template trigger and template names for Usercentrics.
+
+## CMP configuration for the Meta pages
+
+- A service named exactly "Facebook Pixel" in the Usercentrics setting (Marketing). `blocked.html` uses `type="text/plain" data-usercentrics="Facebook Pixel"`, which the CMP only releases when the name matches.
+- `gtm.html`: in GTM-TB6B82X2 a Meta Pixel tag for 1873241850360700, fired by a trigger on Usercentrics consent for the Facebook Pixel service, plus event tags for add_to_cart and purchase.
+- Usercentrics documents no Meta consent signal and no Meta SDK mediation. Pixel blocking and trigger gating are the only routes today.
