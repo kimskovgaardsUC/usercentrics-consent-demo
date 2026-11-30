@@ -267,7 +267,7 @@
   }
 
   // ---------- (d) sending updates from the page script ----------
-  CL.source = function () { return LS.get('cl-source', 'manual'); };
+  CL.source = function () { return LS.get('cl-source', 'cmp'); };
   CL.gmode = function () { return LS.get('cl-gmode', 'advanced'); };
 
   CL.send = function (v, origin) {
@@ -316,20 +316,14 @@
     ]);
     // Apply on every event: at init (stored state, fromUserAction false) and on each change. Usercentrics docs warn that c.type is not a reliable page-load test.
     if (CL.source() === 'manual') CL.applyFromCmp(d);
+    else if (P === 'google' && CL.gmode() === 'basic' && typeof window.loadGoogleTag === 'function') {
+      // Basic mode with the CMP as source: the CMP sends the consent update itself, the page only has to load the Google tag once consent is granted.
+      var okc = function (n) { return !!(cats[n] && cats[n].state === 'ALL_ACCEPTED'); };
+      if (okc('marketing') || okc('functional')) window.loadGoogleTag();
+    }
   });
 
   // ---------- UI ----------
-  CL.reset = function () {
-    var keep = {};
-    ['cl-source', 'cl-gmode'].forEach(function (k) { keep[k] = LS.get(k, ''); });
-    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-    Object.keys(keep).forEach(function (k) { if (keep[k]) LS.set(k, keep[k]); });
-    document.cookie.split(';').forEach(function (c) {
-      document.cookie = c.split('=')[0].trim() + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    });
-    location.reload();
-  };
-
   function mount() {
     var root = $('cl-root');
     if (!root) return;
@@ -338,19 +332,20 @@
     html += '<button class="primary" id="cl-accept">Simulate accept</button>';
     html += '<button class="ghost" id="cl-deny">Simulate deny</button>';
     html += '<button class="ghost" id="cl-privacy">Privacy settings</button>';
-    html += '<button class="ghost" id="cl-reset">Reset consent</button>';
     html += '</div>';
-    html += '<p class="muted"><strong>Consent source.</strong> ' +
-      '<label><input type="radio" name="cl-src" value="manual"> Manual mode: page script listens to UC_CONSENT and sends the update</label> ' +
-      '<label><input type="radio" name="cl-src" value="cmp"> CMP only: page script stays silent, the CMP must send it</label></p>';
-    if (P === 'google') {
-      html += '<p class="muted"><strong>Google mode.</strong> ' +
-        '<label><input type="radio" name="cl-gm" value="advanced"> Advanced: tag loads before consent and sends cookieless pings</label> ' +
-        '<label><input type="radio" name="cl-gm" value="basic"> Basic: tag blocked until consent</label></p>';
-    }
     html += '<h3>Consent state readout</h3><div id="cl-state"></div>';
     html += '<h3>Listener log</h3><ul id="cl-log"><li id="cl-log-empty" class="muted">Nothing yet.</li></ul>';
     root.innerHTML = html;
+    var oh = '';
+    oh += '<p class="muted"><strong>Consent source.</strong> ' +
+      '<label><input type="radio" name="cl-src" value="manual"> Manual mode: page script listens to UC_CONSENT and sends the update</label> ' +
+      '<label><input type="radio" name="cl-src" value="cmp"> CMP only: page script stays silent, the CMP must send it</label></p>';
+    if (P === 'google') {
+      oh += '<p class="muted"><strong>Google mode.</strong> ' +
+        '<label><input type="radio" name="cl-gm" value="advanced"> Advanced: tag loads before consent and sends cookieless pings</label> ' +
+        '<label><input type="radio" name="cl-gm" value="basic"> Basic: tag blocked until consent</label></p>';
+    }
+    var optEl = $('cl-options'); if (optEl) optEl.innerHTML = oh;
 
     var src = CL.source();
     Array.prototype.forEach.call(document.getElementsByName('cl-src'), function (r) {
@@ -363,8 +358,7 @@
     });
     $('cl-accept').onclick = function () { CL.send({ ad: true, analytics: true }, 'Simulate accept button'); };
     $('cl-deny').onclick = function () { CL.send({ ad: false, analytics: false }, 'Simulate deny button'); };
-    $('cl-privacy').onclick = function () { if (window.__ucCmp && window.__ucCmp.showSecondLayer) window.__ucCmp.showSecondLayer(); else CL.log('cmp', 'CMP not loaded (SETTINGS_ID_TBC is a placeholder)', []); };
-    $('cl-reset').onclick = CL.reset;
+    $('cl-privacy').onclick = function () { if (window.__ucCmp && window.__ucCmp.showSecondLayer) window.__ucCmp.showSecondLayer(); else CL.log('cmp', 'CMP not loaded', []); };
 
     CL.pre.forEach(function (r) { render(r[0], r[1], r[2]); });
     CL.pre = [];

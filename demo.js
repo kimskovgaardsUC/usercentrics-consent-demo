@@ -71,11 +71,4 @@
   }
   setInterval(readConsent, 700);
 
-  window.demoResetConsent = function () {
-    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-    document.cookie.split(';').forEach(function (c) {
-      document.cookie = c.split('=')[0].trim() + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    });
-    location.reload();
-  };
 })();

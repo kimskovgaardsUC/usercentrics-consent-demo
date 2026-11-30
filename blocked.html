@@ -6,6 +6,7 @@
 <title>Scenario 1 · Blocked until consent</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="reset.js"></script>
 <script src="demo.js"></script>
 <!-- Usercentrics CMP -->
 <script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="xC-jAQcV4UDX8C" async></script>
@@ -24,27 +25,24 @@ fbq('track', 'PageView');
 </head>
 <body>
 <header>
-<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
-<nav>
-<a href="index.html">Overview</a>
-<a class="on" href="blocked.html">1 · Blocked until consent</a>
-<a href="revoked.html">2 · Loaded, revoked</a>
-<a href="gtm.html">3 · Through GTM</a>
-<a href="server.html">4–5 · Server side</a>
-<a href="broken.html">6 · Broken setup</a>
-</nav>
-<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a><a href="cookiebot/index.html">Cookiebot versions</a></nav>
+<a class="brand" href="index.html">NORDLYS COFFEE<small>Usercentrics CMP</small></a>
+<nav><a href="index.html">Overview</a><a class="on" href="blocked.html">Meta: blocked</a><a href="revoked.html">Meta: revoked</a><a href="gtm.html">Meta + GA4 via GTM</a><a href="broken.html">Meta: broken setup</a><a href="google.html">Google</a><a href="microsoft.html">Microsoft</a><a href="amazon.html">Amazon</a><a class="switch" href="cookiebot/meta.html">Switch to Cookiebot</a><button class="startover" id="start-over" onclick="demoStartOver()">Start over</button></nav>
 </header>
 <main>
-<div class="scenario"><div class="tag">Scenario 1</div><h1>Blocked until consent</h1><p>The Pixel code sits in the page as type text/plain. The CMP turns it into a script only after the visitor accepts the Facebook Pixel service. Before that, the browser never contacts Meta.</p></div>
+<div class="scenario"><h1>Blocked until consent</h1><p>Pixel code held back by the CMP. Nothing reaches Meta before consent, PageView after.</p></div>
 <div class="grid">
 <div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
 <button class="ghost" onclick="demoTrack('AddToCart',{value:14.9,currency:'EUR'})">Add to cart</button>
 <button class="primary" onclick="demoTrack('Purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>
 <div class="panel"><h2>What leaves this site</h2><p class="muted">Meta Pixel consent: <span id="consent-state" class="state">loading</span></p>
-<button class="ghost" onclick="__ucCmp.showSecondLayer()">Privacy settings</button><button class="ghost" onclick="demoResetConsent()">Reset consent</button>
+<button class="ghost" onclick="__ucCmp.showSecondLayer()">Privacy settings</button>
 <ul id="meta-log"><li id="meta-log-empty" class="muted">No requests to Meta yet.</li></ul></div>
 </div>
+<details class="notes"><summary>Setup and verification notes</summary>
+<p>The Pixel code sits in the page as type text/plain. The CMP turns it into a script only after the visitor accepts the Facebook Pixel service. Before that, the browser never contacts Meta.</p>
+
+
+</details>
 </main>
 <footer>Demo built by Usercentrics for testing. Not a real store.</footer>
 </body>

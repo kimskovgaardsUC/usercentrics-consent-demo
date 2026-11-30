@@ -207,12 +207,6 @@
     CL.log('cmp', 'Cookiebot.' + fn + ' not available (' + label + ')', ['Placeholder CBID, script blocked or not loaded yet.']);
     return false;
   }
-  CL.reset = function () {
-    try { if (window.Cookiebot && window.Cookiebot.withdraw) window.Cookiebot.withdraw(); } catch (e) {}
-    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-    document.cookie.split(';').forEach(function (c) { document.cookie = c.split('=')[0].trim() + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; });
-    location.reload();
-  };
   CL.shop = function (name, params) {
     params = params || {};
     if (P === 'meta') {
@@ -238,8 +232,7 @@
       '<button class="primary" id="cl-renew">Change consent</button>' +
       '<button class="ghost" id="cl-show">Show banner</button>' +
       '<button class="ghost" id="cl-accept">Simulate accept</button>' +
-      '<button class="ghost" id="cl-deny">Simulate deny</button>' +
-      '<button class="ghost" id="cl-reset">Reset consent</button></div>' +
+      '<button class="ghost" id="cl-deny">Simulate deny</button></div>' +
       '<p class="muted"><strong>Consent source: CMP only.</strong> This page never sends a consent signal. Everything below is what Cookiebot does. Simulate accept and deny call <code>Cookiebot.submitCustomConsent</code>, so Cookiebot stays the source.</p>' +
       '<h3>Cookiebot state (window.Cookiebot)</h3><div id="cl-cb"></div>' +
       '<h3>Consent signals Cookiebot sent</h3><div id="cl-state"></div>' +
@@ -249,7 +242,6 @@
     // submitCustomConsent(optinPreferences, optinStatistics, optinMarketing) per Cookiebot developer page
     $('cl-accept').onclick = function () { if (cb('submitCustomConsent', 'accept')) { CL.log('page', 'Cookiebot.submitCustomConsent(true, true, true)', []); window.Cookiebot.submitCustomConsent(true, true, true); } };
     $('cl-deny').onclick = function () { if (cb('submitCustomConsent', 'deny')) { CL.log('page', 'Cookiebot.submitCustomConsent(false, false, false)', []); window.Cookiebot.submitCustomConsent(false, false, false); } };
-    $('cl-reset').onclick = CL.reset;
     CL.pre.forEach(function (r) { render(r[0], r[1], r[2]); }); CL.pre = [];
     renderState(); readCookiebot();
   }

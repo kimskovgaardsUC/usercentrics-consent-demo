@@ -3,44 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nordlys Coffee · Meta consent demo</title>
+<title>Nordlys Coffee · Consent demo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="reset.js"></script>
 </head>
 <body>
 <header>
-<a href="index.html">NORDLYS COFFEE · DEMO STORE</a>
-<nav>
-<a class="on" href="index.html">Overview</a>
-<a href="blocked.html">1 · Blocked until consent</a>
-<a href="revoked.html">2 · Loaded, revoked</a>
-<a href="gtm.html">3 · Through GTM</a>
-<a href="server.html">4–5 · Server side</a>
-<a href="broken.html">6 · Broken setup</a>
-</nav>
-<nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a><a href="cookiebot/index.html">Cookiebot versions</a></nav>
+<a class="brand" href="index.html">NORDLYS COFFEE<small>Demo store</small></a>
+<nav><a class="on" href="index.html">Overview</a><button class="startover" id="start-over" onclick="demoStartOver()">Start over</button></nav>
 </header>
 <main>
-<h1>What reaches Meta, with and without consent</h1>
-<p>A demo store with one Meta Pixel and the Usercentrics CMP. Each page sets up the Pixel the way real advertisers do. Every page shows the consent state and a live log of every request the browser makes to Meta.</p>
-<div class="grid">
-<div class="scenario"><div class="tag">Scenario 1</div><h2>Blocked until consent</h2><p>Pixel code in the page, held back by the CMP until the visitor accepts. Nothing reaches Meta before consent.</p><a href="blocked.html">Open</a></div>
-<div class="scenario"><div class="tag">Scenario 2</div><h2>Loaded, revoked until consent</h2><p>Pixel loads with fbq consent revoke and is granted on consent. Shows what still leaves the site while revoked.</p><a href="revoked.html">Open</a></div>
-<div class="scenario"><div class="tag">Scenario 3</div><h2>Through Google Tag Manager</h2><p>The most common setup: the Pixel as a tag in GTM, fired on the CMP's consent.</p><a href="gtm.html">Open</a></div>
-<div class="scenario"><div class="tag">Scenarios 4 and 5</div><h2>Server side</h2><p>Conversions API through sGTM and through Meta Signals Gateway.</p><a href="server.html">Open</a></div>
-<div class="scenario"><div class="tag">Scenario 6</div><h2>Broken setup</h2><p>Pixel fires on page load, before and regardless of the banner. What Meta receives without consent.</p><a href="broken.html">Open</a></div>
+<h1>What reaches Meta, Google, Microsoft and Amazon, with and without consent</h1>
+<p>One demo store, two CMPs. Pick a page, watch the live log before and after consent. Use Start over to begin again as a first-time visitor.</p>
+<div class="cols">
+<div class="panel">
+<h2>Usercentrics CMP</h2>
+<ul>
+<li><a href="blocked.html">Meta: blocked until consent</a><span>Nothing before consent, PageView after.</span></li>
+<li><a href="revoked.html">Meta: loaded, revoked</a><span>Pixel script loads before any choice, events are held until consent.</span></li>
+<li><a href="gtm.html">Meta + GA4 via GTM</a><span>Tags fire on the CMP's consent, Google consent default set before GTM.</span></li>
+<li><a href="broken.html">Meta: broken setup</a><span>Events reach Meta before consent and after a decline.</span></li>
+<li><a href="google.html">Google</a><span>Consent Mode v2: denied before consent, update on consent, gcs in the requests.</span></li>
+<li><a href="microsoft.html">Microsoft</a><span>UET: ad_storage denied by default, granted on consent, asc in the requests.</span></li>
+<li><a href="amazon.html">Amazon</a><span>Tag loads only after the Consent Signal says GRANTED.</span></li>
+</ul>
 </div>
-<h1 style="margin-top:32px">Other platforms' consent modes</h1>
-<p>The same idea for Google, Microsoft and Amazon. Each page has a listener that shows every consent call the page makes and every request to the platform, with the consent parameters decoded.</p>
-<div class="grid">
-<div class="scenario"><div class="tag">Google</div><h2>Consent Mode v2, hard-coded</h2><p>gtag.js with consent default denied. Switch between advanced (cookieless pings) and basic (blocked until consent).</p><a href="google.html">Open</a></div>
-<div class="scenario"><div class="tag">Google</div><h2>Consent Mode through GTM</h2><p>Usercentrics CMP template on Consent Initialization and Google tags with built-in consent checks.</p><a href="google-gtm.html">Open</a></div>
-<div class="scenario"><div class="tag">Microsoft</div><h2>UET consent mode</h2><p>uetq consent default denied, then an update on consent.</p><a href="microsoft.html">Open</a></div>
-<div class="scenario"><div class="tag">Amazon</div><h2>Amazon Consent Signal</h2><p>Amazon Ads tag with amzn_user_data and amzn_ad_storage.</p><a href="amazon.html">Open</a></div>
-<div class="scenario"><div class="tag">Server side</div><h2>Signals through sGTM</h2><p>How each signal would travel through server-side GTM. Explanation only.</p><a href="server-consent.html">Open</a></div>
+<div class="panel">
+<h2>Cookiebot</h2>
+<ul>
+<li><a href="cookiebot/meta.html">Meta</a><span>Nothing before consent, PageView after (auto-blocking).</span></li>
+<li><a href="cookiebot/google.html">Google</a><span>Cookiebot sets Consent Mode: denied before consent, granted after.</span></li>
+<li><a href="cookiebot/microsoft.html">Microsoft</a><span>Cookiebot sends the UET consent signal, check asc in the requests.</span></li>
+<li><a href="cookiebot/amazon.html">Amazon</a><span>Check whether Cookiebot sends the Amazon Consent Signal.</span></li>
+</ul>
 </div>
-<p class="muted">All tag IDs on these pages are placeholders. See README.md, "Placeholders to fill".</p>
-<p class="muted">Pixel ID 1873241850360700 · Usercentrics settings xC-jAQcV4UDX8C · Open any page through Events Manager › Test events to see what Meta receives.</p>
+</div>
+<p class="muted">Pixel ID 1873241850360700. Open any page through Events Manager, Test events, to see what Meta receives. Cleanest start: an incognito window (third-party cookies cannot be cleared by Start over).</p>
 </main>
 <footer>Demo built by Usercentrics for testing. Not a real store.</footer>
 </body>
