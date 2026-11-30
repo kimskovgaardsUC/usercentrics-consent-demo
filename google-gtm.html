@@ -11,7 +11,7 @@
 <script src="consent-listeners.js"></script>
 <script>
 // Placeholder container, NOT the Meta scenario container. Override for a test: google-gtm.html?gtm=GTM-XXXX
-var GTM_ID = new URLSearchParams(location.search).get('gtm') || 'GTM_CONTAINER_TBC';
+var GTM_ID = new URLSearchParams(location.search).get('gtm') || 'GTM-TB6B82X2';
 window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
 // Demo fallback default, BEFORE GTM. Normally the Usercentrics CMP template sets this on Consent Initialization.
@@ -41,7 +41,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <nav class="nav2"><span class="lbl">Other platforms' consent modes</span><a href="google.html">Google Consent Mode</a><a class="on" href="google-gtm.html">Google via GTM</a><a href="microsoft.html">Microsoft UET</a><a href="amazon.html">Amazon</a><a href="server-consent.html">Server side signals</a><a href="cookiebot/index.html">Cookiebot versions</a></nav>
 </header>
 <main>
-<div class="scenario"><div class="tag">Other platforms</div><h1>Google Consent Mode through Google Tag Manager</h1><p>The common setup. GTM container GTM_CONTAINER_TBC holds the Usercentrics CMP template and the Google tags. The listener shows the consent commands that reach the data layer and the consent parameters on every Google request.</p></div>
+<div class="scenario"><div class="tag">Other platforms</div><h1>Google Consent Mode through Google Tag Manager</h1><p>The common setup. GTM container GTM-TB6B82X2 holds the Usercentrics CMP template and the Google tags. The listener shows the consent commands that reach the data layer and the consent parameters on every Google request.</p></div>
 <div class="grid">
 <div class="product"><div class="img">House Roast 500 g</div><h2>House Roast, 500 g</h2><p>€14.90</p>
 <button class="ghost" onclick="CL.shop('add_to_cart',{value:14.9,currency:'EUR'})">Add to cart</button><button class="primary" onclick="CL.shop('purchase',{value:14.9,currency:'EUR'})">Buy now</button></div>

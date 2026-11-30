@@ -37,7 +37,7 @@ Manual mode is a demo shortcut, not how the CMP maps consent. The real CMP maps 
 |---|---|---|
 | `xC-jAQcV4UDX8C` (set 30 Nov) | `data-settings-id` on every page | Usercentrics settings ID of a dedicated setting for this demo (not the one used for other tests) |
 | `GOOGLE_TAG_ID_TBC` | `google.html`, comment in `server-consent.html` | Google tag ID, `G-` (GA4) or `AW-` (Google Ads) |
-| `GTM_CONTAINER_TBC` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
+| `GTM-TB6B82X2` | `google-gtm.html` | A new GTM container for this scenario (not GTM-TB6B82X2, that is the Meta scenario) |
 | `UET_TAG_ID_TBC` | `microsoft.html` | Microsoft Advertising UET tag ID |
 | `AMAZON_TAG_ID_TBC` | `amazon.html` | Amazon Ads tag ID, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
 | `6a4ea0d8-45b1-4607-a98f-8c2c737ecf07` (set 30 Nov) | `data-cbid` on every page in `cookiebot/` | Cookiebot domain group ID (CBID) for kimskovgaardsuc.github.io |
