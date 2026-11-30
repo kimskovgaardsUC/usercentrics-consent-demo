@@ -7,6 +7,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="demo.js"></script>
+<!-- Google Consent Mode default, before GTM, as Usercentrics documents it. The shared test container also holds a GA4 tag. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+</script>
 <script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="xC-jAQcV4UDX8C" async></script>
 <!-- Google Tag Manager. The Meta Pixel lives inside the container as a tag with a consent trigger. -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
