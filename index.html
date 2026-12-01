@@ -20,6 +20,7 @@
 <div class="panel">
 <h2>Usercentrics CMP</h2>
 <ul>
+<li><a href="all.html">All platforms side by side</a><span>Google, Microsoft and Meta on one page, with a live panel of what each receives.</span></li>
 <li><a href="blocked.html">Meta: blocked until consent</a><span>Nothing before consent, PageView after.</span></li>
 <li><a href="revoked.html">Meta: loaded, revoked</a><span>Pixel script loads before any choice, events are held until consent.</span></li>
 <li><a href="gtm.html">Meta + GA4 via GTM</a><span>Tags fire on the CMP's consent, Google consent default set before GTM.</span></li>
@@ -32,8 +33,8 @@
 <div class="panel">
 <h2>Cookiebot</h2>
 <ul>
-<li><a href="cookiebot/meta.html">Meta</a><span>Nothing before consent, PageView after (auto-blocking).</span></li>
-<li><a href="cookiebot/google.html">Google</a><span>Cookiebot sets Consent Mode: denied before consent, granted after.</span></li>
+<li><a href="cookiebot/meta.html">Meta</a><span>Auto-blocking: nothing before consent once Cookiebot's scan has classified the Pixel as Marketing.</span></li>
+<li><a href="cookiebot/google.html">Google</a><span>Consent Mode default in the page, Cookiebot sends the update: denied before consent, granted after.</span></li>
 <li><a href="cookiebot/microsoft.html">Microsoft</a><span>Cookiebot sends the UET consent signal, check asc in the requests.</span></li>
 <li><a href="cookiebot/amazon.html">Amazon</a><span>Check whether Cookiebot sends the Amazon Consent Signal.</span></li>
 </ul>
