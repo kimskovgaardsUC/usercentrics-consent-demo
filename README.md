@@ -16,7 +16,7 @@ Usercentrics CMP (settings `xC-jAQcV4UDX8C`, with Google Consent Mode and Micros
 - `microsoft.html`: Microsoft UET (dummy tag ID), `uetq` consent default denied, update on consent.
 - `amazon.html`: Amazon Ads tag (dummy UUID) with Amazon Consent Signal.
 
-Cookiebot (CBID `6a4ea0d8-45b1-4607-a98f-8c2c737ecf07`): `cookiebot/meta.html`, `cookiebot/google.html`, `cookiebot/microsoft.html`, `cookiebot/amazon.html`. Details in the Cookiebot section below.
+Cookiebot (CBID `e59c1bc6-f040-43f8-a11a-ebf48f7c1bc0`): `cookiebot/meta.html`, `cookiebot/google.html`, `cookiebot/microsoft.html`, `cookiebot/amazon.html`. Details in the Cookiebot section below.
 
 Removed pages and where their content went: `google-gtm.html` (Google Consent Mode through a GTM container, now covered by `gtm.html`, see "Notes from removed pages"), `server.html` and `server-consent.html` (explanation only, see "Notes from removed pages"), `cookiebot/index.html` (covered by `index.html`).
 
@@ -54,7 +54,7 @@ Manual mode is a fallback and a demo shortcut, not how the CMP maps consent. The
 | `G-RDFMH158CR` (set 30 Nov) | `google.html`, `cookiebot/google.html` | Kim's GA4 test property |
 | UET tag ID (default dummy `999000123`) | `microsoft.html` | Dummy, no account. Real Microsoft Advertising UET tag ID via `?ti=` or in the file |
 | Amazon tag ID (default dummy UUID `6f1c2a7e-3b84-4d59-9a0e-5c7d21b8e4f3`) | `amazon.html` | Dummy, no account. Amazon requires a UUID. Real ID via `?tag=` or in the file, and the tag snippet from the Amazon Ads account (the page uses a queue stub rebuilt from Amazon's GTM template, the console snippet was not seen) |
-| `6a4ea0d8-45b1-4607-a98f-8c2c737ecf07` (set 30 Nov) | `data-cbid` on every page in `cookiebot/` | Cookiebot domain group ID (CBID) for kimskovgaardsuc.github.io |
+| `e59c1bc6-f040-43f8-a11a-ebf48f7c1bc0` (set 30 Nov) | `data-cbid` on every page in `cookiebot/` | Cookiebot domain group ID (CBID) for kimskovgaardsuc.github.io |
 
 CMP admin settings needed (Usercentrics Admin, Configuration, CMP Settings, then publish):
 
@@ -97,7 +97,7 @@ Listener panels, source is always "CMP only":
 
 Setup Kim must do:
 
-1. Cookiebot account with the domain kimskovgaardsuc.github.io added to a domain group. Copy the CBID and replace `6a4ea0d8-45b1-4607-a98f-8c2c737ecf07` (set 30 Nov) in the four pages in `cookiebot/`.
+1. Cookiebot account with the domain kimskovgaardsuc.github.io added to a domain group. Copy the CBID and replace `e59c1bc6-f040-43f8-a11a-ebf48f7c1bc0` (set 30 Nov) in the four pages in `cookiebot/`.
 2. Publish the site to GitHub Pages. Cookiebot scans the live domain, not localhost.
 3. Run a scan in Cookiebot after the site is live. Use real tag IDs where possible (`?id=`, `?ti=`, `?tag=` only change the page at runtime, the scanner needs the IDs in the live page, so replace the placeholders in the files for a scan).
 4. Check the scan categorised the Meta, Google, Microsoft and Amazon cookies as Marketing or Statistics. Fix categories manually if not.
