@@ -11,7 +11,9 @@
 <script>window.CL_PLATFORM='meta';</script>
 <script src="cookiebot-listeners.js"></script>
 <script src="../reset.js"></script>
-<script>
+<!-- Meta Pixel marked manually as Marketing (Cookiebot's documented manual method): the browser does not run it until the visitor accepts Marketing.
+     Auto-blocking alone did not hold it: the 1 Dec scan registered the _fbp cookie but not this script tag. -->
+<script type="text/plain" data-cookieconsent="marketing">
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
@@ -36,8 +38,8 @@ fbq('track', 'PageView');
 <div class="panel"><h2>Listener</h2><div id="cl-root"></div></div>
 </div>
 <details class="notes"><summary>Setup and verification notes</summary>
-<p>The Meta Pixel base code is hard-coded in the page. Nothing marks it for the CMP. The expectation: after a scan, Cookiebot categorises the Pixel as Marketing and auto-blocking holds fbevents.js until the visitor accepts Marketing. Before that, the browser should never contact Meta. Meta has no consent signal of its own, so blocking is the only control.</p>
-<div class="note"><h2>How the tag is handled here</h2><ul><li>The tag sits in the page as a normal script. There is no <code>data-cookieconsent</code> attribute and no consent code on the tag. Cookiebot's scanner is meant to find the tag on the live domain and categorise it, and auto-blocking (<code>data-blockingmode="auto"</code>) is meant to hold it until the visitor consents to that category.</li><li>PageView fires with the base code. AddToCart and Purchase fire from the buttons through <code>fbq</code>, and only work once the Pixel has been released.</li><li>Setup steps for the Cookiebot account, the CBID and the scan are in README.md, section "Cookiebot".</li></ul></div>
+<p>The Meta Pixel base code is marked manually as Marketing (<code>type="text/plain" data-cookieconsent="marketing"</code>), so Cookiebot only runs it after the visitor accepts Marketing. Auto-blocking alone did not hold it: the first scan (1 Dec 2026) registered the _fbp cookie but not the Pixel script, so auto-blocking had nothing to block. Before that, the browser should never contact Meta. Meta has no consent signal of its own, so blocking is the only control.</p>
+<div class="note"><h2>How the tag is handled here</h2><ul><li>The tag carries <code>type="text/plain"</code> and <code>data-cookieconsent="marketing"</code>. Cookiebot switches it to a normal script once the visitor accepts Marketing. Auto-blocking (<code>data-blockingmode="auto"</code>) stays on for everything else.</li><li>PageView fires with the base code. AddToCart and Purchase fire from the buttons through <code>fbq</code>, and only work once the Pixel has been released.</li><li>Setup steps for the Cookiebot account, the CBID and the scan are in README.md, section "Cookiebot".</li></ul></div>
 <div class="note warn"><h2>Unverified</h2><ul><li>That auto-blocking holds this Pixel before the first scan has categorised it. Cookiebot documents scan-then-block, so a first visit may load the Pixel until the scan has run.</li><li>Which Cookiebot category the scan assigns to this tag is up to the scanner and your category settings. It is not fixed by this page.</li><li>Checked against Cookiebot's developer page on 30 Nov: the script attributes, the <code>Cookiebot.consent</code> properties, <code>renew</code>, <code>show</code>, <code>withdraw</code>, <code>submitCustomConsent</code> and the <code>CookiebotOn...</code> events. Not checked on a live CBID yet: whether auto-blocking catches this exact tag, because the CBID is a placeholder.</li></ul></div>
 
 </details>
